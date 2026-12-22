@@ -13,6 +13,7 @@ import shap
 
 from src.config import MODELS_DIR, PROJECT_BY_NAME
 from src.data.facebook_parser import parse_facebook_post
+from src.data.unit_inventory import get_building_meta, get_unit_axis_spec
 from src.features.avm_features import (
     CATEGORICAL_COLS,
     FEATURE_COLS,
@@ -41,11 +42,104 @@ class HanoiApartmentAVM:
         self.metrics: Dict[str, Any] = bundle["metrics"]
         self.explainer = shap.TreeExplainer(self.point_model)
 
+    def _resolve_micro_profile(self, unit: Dict[str, Any]) -> Dict[str, Any]:
+        """Resolve building layout, unit-axis inventory spec, micro-layout flags, and launch pricing."""
+        project_name = str(unit["project_name"])
+        building = str(unit.get("building") or "Tòa A")
+        axis_code = str(unit.get("axis_code") or "").strip()
+
+        b_meta = get_building_meta(project_name, building)
+        axis_spec = get_unit_axis_spec(project_name, building, axis_code) if axis_code else None
+
+        units_per_floor = int(unit.get("units_per_floor") or b_meta["units_per_floor"])
+        elevators_count = int(unit.get("elevators_count") or b_meta["elevators_count"])
+        launch_date = str(unit.get("launch_date") or b_meta["launch_date"])
+
+        near_trash = int(
+            unit["near_trash_room"]
+            if unit.get("near_trash_room") is not None
+            else (axis_spec["near_trash_room"] if axis_spec else 0)
+        )
+        near_elev = int(
+            unit["near_elevator"]
+            if unit.get("near_elevator") is not None
+            else (axis_spec["near_elevator"] if axis_spec else 0)
+        )
+        corr_face = int(
+            unit["corridor_facing"]
+            if unit.get("corridor_facing") is not None
+            else (axis_spec["corridor_facing"] if axis_spec else 0)
+        )
+
+        avg_launch = float(b_meta["launch_price_avg_m2"])
+        if unit.get("launch_price_m2") is not None and float(unit["launch_price_m2"]) > 5.0:
+            launch_price_m2 = float(unit["launch_price_m2"])
+            uqi = round(launch_price_m2 / max(avg_launch, 1.0), 4)
+        elif axis_spec is not None:
+            launch_price_m2 = float(axis_spec["launch_price_m2"])
+            uqi = float(axis_spec["unit_quality_index"])
+        else:
+            is_corner = int(unit.get("is_corner") or 0)
+            view_type = str(unit.get("view_type") or "")
+            uqi_est = (
+                1.0
+                + (0.045 if is_corner else 0.0)
+                + (0.03 if "hồ" in view_type.lower() or "sông" in view_type.lower() else (-0.025 if "chắn view" in view_type.lower() else 0.0))
+                - (0.05 if near_trash else 0.0)
+                - (0.02 if near_elev else 0.0)
+                - (0.02 if corr_face else 0.0)
+            )
+            uqi = round(float(np.clip(uqi_est, 0.88, 1.15)), 4)
+            launch_price_m2 = round(avg_launch * uqi, 1)
+
+        # Build human-readable warnings & strengths
+        warnings: List[str] = []
+        highlights: List[str] = []
+        if near_trash:
+            warnings.append("Cạnh / đối diện phòng rác (thường chiết khấu 4–6% khi giao dịch thứ cấp)")
+        if near_elev:
+            warnings.append("Sát sảnh thang máy / khu kỹ thuật (có thể ồn giờ cao điểm)")
+        if corr_face:
+            warnings.append("Cửa chính đối diện hành lang đâm / đối cửa")
+        if units_per_floor >= 28:
+            warnings.append(f"Mật độ sàn cao ({units_per_floor} căn/sàn — layout {b_meta['layout_shape']})")
+        elif units_per_floor <= 19:
+            highlights.append(f"Mật độ sàn thấp & thoáng ({units_per_floor} căn/sàn · {elevators_count} thang · {b_meta['layout_shape']})")
+        if int(unit.get("is_corner") or 0):
+            highlights.append("Căn góc 2 mặt thoáng, thanh khoản cao")
+        if uqi >= 1.05:
+            highlights.append(f"Trục căn VIP theo bảng hàng mở bán CĐT (+{(uqi - 1.0) * 100:.1f}% so với trung vị tòa)")
+        elif uqi <= 0.95:
+            warnings.append(f"Trục giá mềm lúc mở bán CĐT ({(uqi - 1.0) * 100:.1f}% so với trung vị tòa)")
+
+        return {
+            "axis_code": axis_code or None,
+            "layout_shape": b_meta["layout_shape"],
+            "has_unit_inventory": b_meta["has_unit_inventory"],
+            "units_per_floor": units_per_floor,
+            "elevators_count": elevators_count,
+            "units_per_elevator": round(units_per_floor / max(elevators_count, 1), 2),
+            "near_trash_room": near_trash,
+            "near_elevator": near_elev,
+            "corridor_facing": corr_face,
+            "launch_date": launch_date,
+            "launch_price_m2": round(launch_price_m2, 1),
+            "building_avg_launch_m2": round(avg_launch, 1),
+            "unit_quality_index": uqi,
+            "unit_quality_pct_diff": round((uqi - 1.0) * 100.0, 1),
+            "rank_in_floor": axis_spec["rank_in_floor"] if axis_spec else None,
+            "total_axes_in_floor": axis_spec["total_axes_in_floor"] if axis_spec else None,
+            "axis_notes": axis_spec["notes"] if axis_spec else "",
+            "warnings": warnings,
+            "highlights": highlights,
+        }
+
     def _build_single_row(
         self,
         unit: Dict[str, Any],
         comps_feats: Dict[str, float],
         spatial: Dict[str, Any],
+        micro: Dict[str, Any],
     ) -> pd.DataFrame:
         posted = pd.to_datetime(unit.get("posted_date") or date.today().isoformat())
         area_m2 = float(unit["area_m2"])
@@ -55,6 +149,11 @@ class HanoiApartmentAVM:
         max_floors = float(spatial["max_floors"])
         floor_ratio = float(np.clip(floor / max(max_floors, 1.0), 0.0, 1.2))
         month_num = float(posted.month)
+
+        launch_dt = pd.to_datetime(f"{micro['launch_date']}-01", errors="coerce")
+        if pd.isna(launch_dt):
+            launch_dt = pd.Timestamp("2019-06-01")
+        years_since_launch = max(0.0, float((posted - launch_dt).days / 365.25))
 
         row_dict: Dict[str, Any] = {
             "district": str(unit["district"]),
@@ -75,6 +174,14 @@ class HanoiApartmentAVM:
             "is_sweet_floor": int(0.30 <= floor_ratio <= 0.72),
             "is_unlucky_floor": int(floor in (4, 13)),
             "is_corner": int(unit.get("is_corner") or 0),
+            "units_per_floor": float(micro["units_per_floor"]),
+            "units_per_elevator": float(micro["units_per_elevator"]),
+            "near_trash_room": int(micro["near_trash_room"]),
+            "near_elevator": int(micro["near_elevator"]),
+            "corridor_facing": int(micro["corridor_facing"]),
+            "launch_price_m2": float(micro["launch_price_m2"]),
+            "unit_quality_index": float(micro["unit_quality_index"]),
+            "years_since_launch": years_since_launch,
             "lat": float(spatial["lat"]),
             "lon": float(spatial["lon"]),
             "dist_cbd_km": float(spatial["dist_cbd_km"]),
@@ -101,9 +208,8 @@ class HanoiApartmentAVM:
         shap_vals = self.explainer.shap_values(X)[0]
         drivers = []
         for feat, sv in zip(FEATURE_COLS, shap_vals):
-            # Since y = log(price_m2), delta_price ~= pred_price_m2 * (exp(sv) - 1)
             impact_m2 = float(pred_price_m2 * (np.exp(sv) - 1.0))
-            if abs(impact_m2) < 0.15:
+            if abs(impact_m2) < 0.12:
                 continue
             drivers.append({
                 "feature": feat,
@@ -112,7 +218,7 @@ class HanoiApartmentAVM:
                 "direction": "positive" if impact_m2 >= 0 else "negative",
             })
         drivers.sort(key=lambda d: abs(d["impact_tr_m2"]), reverse=True)
-        return drivers[:8]
+        return drivers[:10]
 
     def predict(
         self,
@@ -120,21 +226,21 @@ class HanoiApartmentAVM:
         asking_price_billion: Optional[float] = None,
         horizon_years: int = 5,
     ) -> Dict[str, Any]:
-        """Estimate apartment valuation, confidence interval, Comps, SHAP, and future trajectory."""
+        """Estimate apartment valuation, confidence interval, Comps, SHAP, micro-layout, and future trajectory."""
         project_name = str(unit["project_name"])
         proj_info = PROJECT_BY_NAME.get(project_name)
         district = str(unit.get("district") or (proj_info.district if proj_info else "Nam Tu Liem"))
         unit_norm = {**unit, "project_name": project_name, "district": district}
 
         spatial = get_project_spatial_profile(project_name)
+        micro = self._resolve_micro_profile(unit_norm)
         comps_feats, comps_neighbors = self.comps_engine.query_single(unit_norm)
-        X = self._build_single_row(unit_norm, comps_feats, spatial)
+        X = self._build_single_row(unit_norm, comps_feats, spatial, micro)
 
         pred_m2 = float(np.exp(self.point_model.predict(X)[0]))
         low_m2 = float(np.exp(self.q10_model.predict(X)[0]))
         high_m2 = float(np.exp(self.q90_model.predict(X)[0]))
 
-        # Guarantee monotonic interval around point estimate
         low_m2 = min(low_m2, pred_m2 * 0.96)
         high_m2 = max(high_m2, pred_m2 * 1.04)
 
@@ -143,10 +249,14 @@ class HanoiApartmentAVM:
         low_billion = (low_m2 * area_m2) / 1000.0
         high_billion = (high_m2 * area_m2) / 1000.0
 
-        # Confidence score (0 - 100) based on Comps density & interval tightness
         rel_width = (high_m2 - low_m2) / max(pred_m2, 1.0)
         comps_bonus = min(15.0, comps_feats["comps_count"] * 0.4)
         conf_score = max(62.0, min(97.0, 92.0 - rel_width * 95.0 + comps_bonus * 0.4))
+
+        # Appreciation since developer launch
+        gain_since_launch_pct = round(((pred_m2 - micro["launch_price_m2"]) / max(micro["launch_price_m2"], 1.0)) * 100.0, 1)
+        micro["gain_since_launch_pct"] = gain_since_launch_pct
+        micro["launch_total_billion"] = round((micro["launch_price_m2"] * area_m2) / 1000.0, 2)
 
         shap_drivers = self._explain_shap(X, pred_m2)
         trend = self.comps_engine.get_project_monthly_trend(project_name, months=12)
@@ -196,6 +306,7 @@ class HanoiApartmentAVM:
                 "project_name": project_name,
                 "district": district,
                 "building": unit_norm.get("building") or (proj_info.buildings[0] if proj_info else "Tòa A"),
+                "axis_code": micro["axis_code"],
                 "area_m2": area_m2,
                 "bedrooms": int(unit_norm["bedrooms"]),
                 "bathrooms": int(unit_norm.get("bathrooms") or 2),
@@ -206,6 +317,7 @@ class HanoiApartmentAVM:
                 "view_type": unit_norm.get("view_type") or "View nội khu / công viên",
                 "is_corner": int(unit_norm.get("is_corner") or 0),
             },
+            "unit_micro_profile": micro,
             "spatial_profile": {
                 **spatial,
                 "developer": proj_info.developer if proj_info else "Không rõ",

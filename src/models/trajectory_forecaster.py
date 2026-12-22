@@ -84,22 +84,26 @@ WAVE_TEMPLATES: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Historical Hanoi Apartment Price Index (Base 2010 = 100) for investor cycle reference
+# Historical Hanoi Apartment Price Index (Base Q1/2009 = 100.0, anchored to Savills SPPI & CBRE Vietnam)
 HISTORICAL_HANOI_CYCLES: List[Dict[str, Any]] = [
-    {"year": 2010, "index": 100, "phase": "Sốt trước đỉnh", "wave": "2011"},
-    {"year": 2011, "index": 108, "phase": "Đỉnh sóng 2011 (lãi suất 18–22%)", "wave": "2011"},
-    {"year": 2012, "index": 94, "phase": "Điều chỉnh mạnh", "wave": "2011"},
-    {"year": 2013, "index": 88, "phase": "Tạo đáy chu kỳ", "wave": "2011"},
-    {"year": 2014, "index": 92, "phase": "Phục hồi nhẹ", "wave": None},
-    {"year": 2016, "index": 102, "phase": "Ổn định dài hạn", "wave": None},
-    {"year": 2019, "index": 112, "phase": "Tăng chậm đều", "wave": None},
-    {"year": 2021, "index": 124, "phase": "Bắt đầu chu kỳ mới", "wave": None},
-    {"year": 2022, "index": 141, "phase": "Sóng 2022 → Siết tín dụng cuối năm", "wave": "2022"},
-    {"year": 2023, "index": 146, "phase": "Đi ngang tích lũy thanh khoản thấp", "wave": "2022"},
-    {"year": 2024, "index": 182, "phase": "Sóng 2024 (tăng nóng +24–28%)", "wave": "2024"},
-    {"year": 2025, "index": 206, "phase": "Mặt bằng giá mới (+13%)", "wave": "2024"},
-    {"year": 2026, "index": 224, "phase": "Hiện tại (hấp thụ mặt bằng cao)", "wave": "now"},
+    {"year": 2009, "index": 100.0, "phase": "Gốc chuẩn Savills SPPI Q1/2009 = 100", "wave": None, "source": "Savills SPPI"},
+    {"year": 2011, "index": 138.7, "phase": "Đỉnh sóng Q2/2011 (+38,7 điểm; lãi suất 18–22%)", "wave": "2011", "source": "Savills SPPI"},
+    {"year": 2013, "index": 100.7, "phase": "Đáy chu kỳ điều chỉnh Q4/2013 (100,7 điểm)", "wave": "2011", "source": "Savills SPPI"},
+    {"year": 2016, "index": 93.0, "phase": "Đi ngang tích lũy Q4/2016 (~93 điểm)", "wave": None, "source": "Savills SPPI"},
+    {"year": 2019, "index": 102.0, "phase": "Ổn định trước đại dịch (mở bán Smart City, Ocean Park)", "wave": None, "source": "Savills / CBRE"},
+    {"year": 2021, "index": 115.0, "phase": "Nguồn cung mới bắt đầu thu hẹp", "wave": None, "source": "CBRE Hà Nội"},
+    {"year": 2022, "index": 136.0, "phase": "Sóng 2022 (+18%) → Siết tín dụng & trái phiếu cuối năm", "wave": "2022", "source": "CBRE / Savills"},
+    {"year": 2023, "index": 144.0, "phase": "Thanh khoản chậm, giữ nền giá thứ cấp", "wave": "2022", "source": "Savills Q4/2023"},
+    {"year": 2024, "index": 184.0, "phase": "Sóng 2024 (tăng nóng +25–28% do lệch pha cung-cầu)", "wave": "2024", "source": "CBRE / Savills 2024"},
+    {"year": 2025, "index": 212.0, "phase": "Đỉnh mặt bằng giá mới (sơ cấp Q2/2025 ~91 tr/m²)", "wave": "2024", "source": "CBRE / VnEconomy 2025"},
+    {"year": 2026, "index": 201.0, "phase": "Q3/2026: Thứ cấp hạ nhiệt nhẹ (-5% YoY CBRE; -13% vs đỉnh Q4/2025 One Mount)", "wave": "now", "source": "CBRE / Savills / One Mount Q3/2026"},
 ]
+
+HISTORICAL_DATA_SOURCES = (
+    "Nguồn dữ liệu vĩ mô 2009–2026: Savills Property Price Index (SPPI Hà Nội, gốc Q1/2009 = 100; "
+    "đỉnh Q2/2011 = 138,7; Q4/2013 = 100,7; Q4/2016 = 93), kết nối chuỗi tăng trưởng thứ cấp & sơ cấp "
+    "CBRE Việt Nam, Savills Việt Nam và One Mount Group đến Q3/2026."
+)
 
 
 def _compute_unit_structural_profile(
@@ -277,9 +281,9 @@ def forecast_price_trajectory(
         cagr_capital = ((end_pt["total_billion"] / entry_cost_billion) ** (1.0 / horizon_years) - 1.0) * 100.0
         cagr_total = (((end_pt["total_billion"] + cum_rent_billion) / entry_cost_billion) ** (1.0 / horizon_years) - 1.0) * 100.0
 
-        # Identify trough in negative scenarios (max drawdown)
+        # Identify peak-to-trough asset drawdown relative to current valuation
         min_tot = min(p["total_billion"] for p in points)
-        max_drawdown_pct = round(((min_tot - entry_cost_billion) / entry_cost_billion) * 100.0, 1)
+        max_drawdown_pct = round(((min_tot - current_total_billion) / current_total_billion) * 100.0, 1)
 
         scenarios[key] = {
             "id": tpl["id"],
@@ -323,4 +327,5 @@ def forecast_price_trajectory(
         "investor_badge": investor_badge,
         "scenarios": scenarios,
         "historical_cycles": HISTORICAL_HANOI_CYCLES,
+        "historical_data_sources": HISTORICAL_DATA_SOURCES,
     }

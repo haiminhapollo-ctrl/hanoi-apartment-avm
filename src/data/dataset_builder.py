@@ -85,47 +85,87 @@ def _sample_unit(
     end_date: date,
     months_back: int = 18,
 ) -> Dict[str, Any]:
+    from src.data.unit_inventory import get_building_meta, get_building_spec
+
     days_ago = int(rng.integers(0, months_back * 30))
     posted = end_date - timedelta(days=days_ago)
 
-    # Bedroom & realistic area distribution
-    br_probs = [0.14, 0.52, 0.28, 0.06]
-    bedrooms = int(rng.choice([1, 2, 3, 4], p=br_probs))
-    area_ranges = {
-        1: (32.0, 52.0),
-        2: (56.0, 86.0),
-        3: (88.0, 132.0),
-        4: (132.0, 185.0),
-    }
-    lo, hi = area_ranges[bedrooms]
-    area_m2 = round(float(rng.uniform(lo, hi)), 1)
-    bathrooms = 1 if bedrooms == 1 else (2 if bedrooms <= 3 else int(rng.choice([2, 3])))
-
-    floor = int(rng.integers(2, proj.max_floors + 1))
     building = str(rng.choice(proj.buildings))
-    direction = str(rng.choice(DIRECTIONS, p=[0.24, 0.14, 0.12, 0.11, 0.09, 0.10, 0.10, 0.10]))
+    b_spec = get_building_spec(proj.name, building)
+    b_meta = get_building_meta(proj.name, building)
+
+    if b_spec is not None and len(b_spec.axes) > 0:
+        axis = b_spec.axes[int(rng.integers(0, len(b_spec.axes)))]
+        axis_code = axis.axis_code
+        area_m2 = axis.area_m2
+        bedrooms = axis.bedrooms
+        bathrooms = axis.bathrooms
+        direction = axis.balcony_direction
+        view = axis.view_type
+        is_corner = axis.is_corner
+        near_trash_room = axis.near_trash_room
+        near_elevator = axis.near_elevator
+        corridor_facing = axis.corridor_facing
+        launch_price_m2 = axis.launch_price_m2
+        med_lp = float(np.median([a.launch_price_m2 for a in b_spec.axes]))
+        unit_quality_index = round(launch_price_m2 / max(med_lp, 1.0), 4)
+        units_per_floor = b_spec.units_per_floor
+        elevators_count = b_spec.elevators_count
+        launch_date = b_spec.launch_date
+        max_floors = b_spec.max_floors
+    else:
+        br_probs = [0.14, 0.52, 0.28, 0.06]
+        bedrooms = int(rng.choice([1, 2, 3, 4], p=br_probs))
+        area_ranges = {1: (32.0, 52.0), 2: (56.0, 86.0), 3: (88.0, 132.0), 4: (132.0, 185.0)}
+        lo, hi = area_ranges[bedrooms]
+        area_m2 = round(float(rng.uniform(lo, hi)), 1)
+        bathrooms = 1 if bedrooms == 1 else (2 if bedrooms <= 3 else int(rng.choice([2, 3])))
+        direction = str(rng.choice(DIRECTIONS, p=[0.24, 0.14, 0.12, 0.11, 0.09, 0.10, 0.10, 0.10]))
+        view = str(rng.choice(VIEW_TYPES, p=[0.35, 0.18, 0.32, 0.15]))
+        is_corner = int(rng.random() < (0.35 if bedrooms >= 3 else 0.18))
+        near_trash_room = int(rng.random() < 0.10)
+        near_elevator = int(rng.random() < 0.14)
+        corridor_facing = int(rng.random() < 0.08)
+        axis_code = f"{int(rng.integers(1, b_meta['units_per_floor'] + 1)):02d}"
+        units_per_floor = b_meta["units_per_floor"]
+        elevators_count = b_meta["elevators_count"]
+        launch_date = b_meta["launch_date"]
+        max_floors = b_meta["max_floors"]
+        uqi_raw = (
+            1.0
+            + (0.045 if is_corner else 0.0)
+            + (0.03 if view == "View hồ / sông" else (-0.025 if "chắn view" in view else 0.0))
+            - (0.05 if near_trash_room else 0.0)
+            - (0.02 if near_elevator else 0.0)
+            - (0.02 if corridor_facing else 0.0)
+        )
+        unit_quality_index = round(float(np.clip(uqi_raw, 0.88, 1.15)), 4)
+        launch_price_m2 = round(b_meta["launch_price_avg_m2"] * unit_quality_index, 1)
+
+    floor = int(rng.integers(2, max_floors + 1))
     furniture = str(rng.choice(FURNITURE_LEVELS, p=[0.12, 0.24, 0.44, 0.20]))
 
-    # Newer projects have slightly more HĐMB; older ones mostly have Sổ đỏ
     if proj.handover_year >= 2023:
         legal = str(rng.choice(LEGAL_STATUSES, p=[0.55, 0.38, 0.07]))
     else:
         legal = str(rng.choice(LEGAL_STATUSES, p=[0.84, 0.09, 0.07]))
 
-    view = str(rng.choice(VIEW_TYPES, p=[0.35, 0.18, 0.32, 0.15]))
-    is_corner = int(rng.random() < (0.35 if bedrooms >= 3 else 0.18))
-
-    # Time trend: Hanoi apartments appreciated ~14% annualized over 18 months
+    # Time trend: Hanoi apartments appreciated through 2025 then moderated slightly in H2 2026 (CBRE/Savills)
     months_ago = days_ago / 30.0
-    time_factor = (1.0 + 0.0115) ** (-months_ago)
+    time_factor = (1.0 + 0.0105) ** (-months_ago)
 
-    # Slight per-building premium/discount within the same project
     b_idx = proj.buildings.index(building)
     building_factor = 1.0 + ((b_idx % 5) - 2) * 0.012
-
-    # Slight area-per-m2 nonlinearity (very small studios have higher price/m2; large 4BR slightly lower)
     area_factor = 1.03 if area_m2 < 45 else (0.975 if area_m2 > 135 else 1.0)
-    corner_factor = 1.032 if is_corner else 1.0
+    corner_factor = 1.028 if is_corner else 1.0
+
+    # Micro-layout & Intra-Project Launch Quality multipliers
+    trash_factor = 0.952 if near_trash_room else 1.0      # -4.8% near trash room
+    elevator_factor = 0.978 if near_elevator else 1.0     # -2.2% next to elevator lobby
+    corridor_factor = 0.975 if corridor_facing else 1.0   # -2.5% corridor facing door
+    density_factor = 1.025 if units_per_floor <= 16 else (1.008 if units_per_floor <= 20 else (0.985 if units_per_floor >= 28 else 1.0))
+    # Persistent developer launch quality premium (e.g. +8% at launch persists ~60% into secondary)
+    uqi_factor = 1.0 + (unit_quality_index - 1.0) * 0.65
 
     true_price_m2 = (
         proj.base_price_m2_2026
@@ -133,15 +173,19 @@ def _sample_unit(
         * building_factor
         * area_factor
         * corner_factor
-        * _floor_multiplier(floor, proj.max_floors)
+        * trash_factor
+        * elevator_factor
+        * corridor_factor
+        * density_factor
+        * uqi_factor
+        * _floor_multiplier(floor, max_floors)
         * DIRECTION_MULT[direction]
         * FURNITURE_MULT[furniture]
         * LEGAL_MULT[legal]
         * VIEW_MULT[view]
     )
 
-    # Realistic market transaction/listing noise (~3.2% std)
-    noisy_price_m2 = true_price_m2 * float(np.exp(rng.normal(0.0, 0.032)))
+    noisy_price_m2 = true_price_m2 * float(np.exp(rng.normal(0.0, 0.030)))
     noisy_price_m2 = round(noisy_price_m2, 2)
     total_billion = round((noisy_price_m2 * area_m2) / 1000.0, 2)
 
@@ -151,6 +195,7 @@ def _sample_unit(
         "district": proj.district,
         "ward": proj.ward,
         "building": building,
+        "axis_code": axis_code,
         "area_m2": area_m2,
         "bedrooms": bedrooms,
         "bathrooms": bathrooms,
@@ -160,6 +205,14 @@ def _sample_unit(
         "legal_status": legal,
         "view_type": view,
         "is_corner": is_corner,
+        "units_per_floor": units_per_floor,
+        "elevators_count": elevators_count,
+        "near_trash_room": near_trash_room,
+        "near_elevator": near_elevator,
+        "corridor_facing": corridor_facing,
+        "launch_date": launch_date,
+        "launch_price_m2": launch_price_m2,
+        "unit_quality_index": unit_quality_index,
         "price_per_m2": noisy_price_m2,
         "total_price_billion": total_billion,
     }
@@ -175,6 +228,7 @@ def _format_facebook_post(rng: np.random.Generator, u: Dict[str, Any], proj: Pro
         "Gia đình cần chuyển nhượng căn hộ",
     ]
     corner_txt = "căn góc siêu thoáng, " if u["is_corner"] else ""
+    axis_txt = f"trục {u['axis_code']}, " if u.get("axis_code") and rng.random() < 0.55 else ""
     dir_short = {
         "Đông Nam": "ĐN", "Tây Nam": "TN", "Đông Bắc": "ĐB", "Tây Bắc": "TB",
         "Đông": "Đông", "Tây": "Tây", "Nam": "Nam", "Bắc": "Bắc",
@@ -186,7 +240,6 @@ def _format_facebook_post(rng: np.random.Generator, u: Dict[str, Any], proj: Pro
         "Sở hữu 50 năm": "căn hộ sở hữu 50 năm",
     }[u["legal_status"]]
 
-    # Occasionally format price as total billion or per m2
     if rng.random() < 0.78:
         price_str = f"Giá {u['total_price_billion']:.2f} tỷ (có thương lượng nhẹ)"
     else:
@@ -194,14 +247,14 @@ def _format_facebook_post(rng: np.random.Generator, u: Dict[str, Any], proj: Pro
 
     return (
         f"{rng.choice(openings)} {alias} - Tòa {u['building']}. "
-        f"DT {u['area_m2']}m2, thiết kế {u['bedrooms']}PN {u['bathrooms']}VS, {corner_txt}"
+        f"{axis_txt}DT {u['area_m2']}m2, thiết kế {u['bedrooms']}PN {u['bathrooms']}VS, {corner_txt}"
         f"tầng {u['floor']}, {dir_txt}, {u['view_type'].lower()}. "
         f"{u['furniture']}, {legal_short}. {price_str}. LH trực tiếp xem nhà."
     )
 
 
 def generate_raw_datasets(
-    n_bds: int = 4500,
+    n_bds: int = 4800,
     n_fb: int = 2200,
     seed: int = 42,
 ) -> Tuple[Path, Path]:
@@ -210,7 +263,6 @@ def generate_raw_datasets(
     rng = np.random.default_rng(seed)
     end_date = date(2026, 12, 20)
 
-    # Weight larger mega-projects (Smart City, Ocean Park, Times City, Royal City...) higher
     proj_weights = np.array([max(2, len(p.buildings)) for p in HANOI_PROJECTS], dtype=float)
     proj_weights /= proj_weights.sum()
 
@@ -223,7 +275,6 @@ def generate_raw_datasets(
         if i < 350:
             sampled_units_for_dup.append((u, proj))
 
-        # Inject realistic noise: 2.5% "Thỏa thuận", 2% extreme outlier prices
         r_noise = rng.random()
         if r_noise < 0.025:
             price_text = "Thỏa thuận"
@@ -240,11 +291,12 @@ def generate_raw_datasets(
         bds_rows.append({
             "listing_id": f"bds_{100000 + i}",
             "posted_date": u["posted_date"],
-            "title": f"Bán căn hộ {u['bedrooms']}PN {u['area_m2']}m2 tòa {u['building']} {proj.name}",
+            "title": f"Bán căn hộ {u['bedrooms']}PN {u['area_m2']}m2 tòa {u['building']} trục {u['axis_code']} {proj.name}",
             "project_name": proj.name,
             "district": proj.district,
             "ward": proj.ward,
             "building": u["building"],
+            "axis_code": u["axis_code"],
             "area_m2": f"{u['area_m2']} m²",
             "bedrooms": u["bedrooms"],
             "bathrooms": u["bathrooms"],
@@ -254,6 +306,14 @@ def generate_raw_datasets(
             "legal_status": u["legal_status"],
             "view_type": u["view_type"],
             "is_corner": u["is_corner"],
+            "units_per_floor": u["units_per_floor"],
+            "elevators_count": u["elevators_count"],
+            "near_trash_room": u["near_trash_room"],
+            "near_elevator": u["near_elevator"],
+            "corridor_facing": u["corridor_facing"],
+            "launch_date": u["launch_date"],
+            "launch_price_m2": u["launch_price_m2"],
+            "unit_quality_index": u["unit_quality_index"],
             "price_text": price_text,
         })
 

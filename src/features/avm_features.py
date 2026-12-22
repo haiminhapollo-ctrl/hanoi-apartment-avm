@@ -39,6 +39,14 @@ NUMERIC_COLS = [
     "is_sweet_floor",
     "is_unlucky_floor",
     "is_corner",
+    "units_per_floor",
+    "units_per_elevator",
+    "near_trash_room",
+    "near_elevator",
+    "corridor_facing",
+    "launch_price_m2",
+    "unit_quality_index",
+    "years_since_launch",
     "lat",
     "lon",
     "dist_cbd_km",
@@ -80,7 +88,15 @@ FEATURE_LABELS_VI: Dict[str, str] = {
     "is_low_floor": "Tầng thấp (≤ 3)",
     "is_sweet_floor": "Khoảng tầng đẹp (trung-cao)",
     "is_unlucky_floor": "Tầng 4 hoặc 13",
-    "is_corner": "Căn góc",
+    "is_corner": "Căn góc (2 mặt thoáng)",
+    "units_per_floor": "Mật độ căn / sàn (Chữ Z vs Chữ U)",
+    "units_per_elevator": "Tỷ lệ căn / thang máy",
+    "near_trash_room": "Vị trí sát / gần phòng rác",
+    "near_elevator": "Vị trí cạnh sảnh thang máy",
+    "corridor_facing": "Cửa đối diện hành lang đâm",
+    "launch_price_m2": "Giá mở bán gốc của CĐT",
+    "unit_quality_index": "Định vị trục đẹp/xấu lúc mở bán CĐT",
+    "years_since_launch": "Thời gian từ ngày mở bán",
     "balcony_direction": "Hướng ban công",
     "furniture": "Tình trạng nội thất",
     "legal_status": "Pháp lý (Sổ đỏ / HĐMB)",
@@ -352,6 +368,21 @@ def build_features(
     out["is_sweet_floor"] = ((out["floor_ratio"] >= 0.30) & (out["floor_ratio"] <= 0.72)).astype(int)
     out["is_unlucky_floor"] = out["floor"].isin([4, 13]).astype(int)
     out["is_corner"] = df["is_corner"].astype(int)
+
+    # Micro-layout & Launch-price features
+    out["units_per_floor"] = df["units_per_floor"].astype(float) if "units_per_floor" in df.columns else 19.0
+    elevs = df["elevators_count"].astype(float) if "elevators_count" in df.columns else 6.0
+    out["units_per_elevator"] = out["units_per_floor"] / np.maximum(elevs, 1.0)
+    out["near_trash_room"] = df["near_trash_room"].astype(int) if "near_trash_room" in df.columns else 0
+    out["near_elevator"] = df["near_elevator"].astype(int) if "near_elevator" in df.columns else 0
+    out["corridor_facing"] = df["corridor_facing"].astype(int) if "corridor_facing" in df.columns else 0
+    out["launch_price_m2"] = df["launch_price_m2"].astype(float) if "launch_price_m2" in df.columns else 42.0
+    out["unit_quality_index"] = df["unit_quality_index"].astype(float) if "unit_quality_index" in df.columns else 1.0
+    if "launch_date" in df.columns:
+        launch_dt = pd.to_datetime(df["launch_date"].astype(str) + "-01", errors="coerce").fillna(pd.Timestamp("2019-06-01"))
+        out["years_since_launch"] = np.maximum(0.0, (dates - launch_dt).dt.days / 365.25).astype(float)
+    else:
+        out["years_since_launch"] = np.maximum(0.0, (dates.dt.year - (prof_df["handover_year"].astype(int) - 2))).astype(float)
 
     # Pillar 03: Surrounding Amenities & Spatial Distances
     for col in ["lat", "lon", "dist_cbd_km", "dist_metro_km", "dist_park_km", "dist_hospital_km", "amenity_score"]:

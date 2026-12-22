@@ -246,6 +246,11 @@ def parse_facebook_post(
     legal_status = extract_legal_status(norm_text)
     view_type = extract_view_type(norm_text)
     is_corner = 1 if re.search(r"\bcan goc\b|\bgoc\b", norm_text) else 0
+    near_trash_room = 1 if re.search(r"(?:gan|canh|doi dien|sat)\s*(?:phong rac|nha rac)", norm_text) else 0
+    near_elevator = 1 if re.search(r"(?:gan|canh|sat)\s*(?:thang may|sanh thang)", norm_text) else 0
+    corridor_facing = 1 if re.search(r"(?:hanh lang dam|doi dien hanh lang|doi cua)", norm_text) else 0
+    m_axis = re.search(r"(?:truc|can so|ma can)\s*[:#]?\s*([0-3]?\d[a-b]?)\b", norm_text)
+    axis_code = m_axis.group(1).upper().zfill(2) if (m_axis and m_axis.group(1).isdigit()) else (m_axis.group(1).upper() if m_axis else None)
     building = extract_building(raw_text, project_name)
     prices = extract_price(norm_text, area_m2)
 
@@ -266,6 +271,7 @@ def parse_facebook_post(
         "district": proj_info.district if proj_info else None,
         "ward": proj_info.ward if proj_info else None,
         "building": building or (proj_info.buildings[0] if proj_info else "Tòa A"),
+        "axis_code": axis_code,
         "area_m2": area_m2,
         "bedrooms": bedrooms,
         "bathrooms": bathrooms,
@@ -275,6 +281,9 @@ def parse_facebook_post(
         "legal_status": legal_status,
         "view_type": view_type,
         "is_corner": is_corner,
+        "near_trash_room": near_trash_room,
+        "near_elevator": near_elevator,
+        "corridor_facing": corridor_facing,
         "total_price_billion": prices["total_price_billion"],
         "price_per_m2": prices["price_per_m2"],
         "parse_confidence": parse_confidence,
