@@ -1,0 +1,84 @@
+{
+  "dataset": {
+    "total_clean_listings": 6193,
+    "train_size": 4954,
+    "test_size": 1239,
+    "projects_count": 38,
+    "districts_count": 12,
+    "sources": {
+      "batdongsan": 4310,
+      "facebook": 1883
+    },
+    "date_min": "2025-06-29",
+    "date_max": "2026-12-20"
+  },
+  "hybrid_avm_metrics": {
+    "mdape_pct": 3.48,
+    "mape_pct": 3.97,
+    "mae_tr_m2": 3.62,
+    "rmse_tr_m2": 4.73,
+    "r2": 0.9573,
+    "ppe5_pct": 66.75,
+    "ppe10_pct": 96.45,
+    "interval_80_coverage_pct": 55.61
+  },
+  "comps_baseline_metrics": {
+    "mdape_pct": 5.87,
+    "mape_pct": 6.8,
+    "mae_tr_m2": 6.09,
+    "rmse_tr_m2": 7.9,
+    "r2": 0.8813,
+    "ppe5_pct": 44.47,
+    "ppe10_pct": 76.35
+  },
+  "top_feature_importance": [
+    {
+      "feature": "comps_weighted_price_m2",
+      "gain": 2639.4
+    },
+    {
+      "feature": "comps_median_price_m2",
+      "gain": 941.9
+    },
+    {
+      "feature": "project_name",
+      "gain": 301.6
+    },
+    {
+      "feature": "lat",
+      "gain": 109.0
+    },
+    {
+      "feature": "building",
+      "gain": 86.8
+    },
+    {
+      "feature": "legal_status",
+      "gain": 86.3
+    },
+    {
+      "feature": "view_type",
+      "gain": 51.4
+    },
+    {
+      "feature": "furniture",
+      "gain": 50.0
+    },
+    {
+      "feature": "balcony_direction",
+      "gain": 34.0
+    },
+    {
+      "feature": "months_since_origin",
+      "gain": 26.6
+    },
+    {
+      "feature": "amenity_score",
+      "gain": 20.0
+    },
+    {
+      "feature": "floor",
+      "gain": 13.3
+    }
+  ]
+}

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hanoi AVM — Công Cụ Định Giá Chung Cư Hà Nội</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d625b;
+      --primary-soft: #ccfbf1;
+      --accent: #0284c7;
+      --positive: #059669;
+      --negative: #dc2626;
+      --warning: #d97706;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0b3b3c 0%, #0f766e 60%, #115e59 100%);
+      color: #fff;
+      padding: 28px 24px 36px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: rgba(255,255,255,0.16); backdrop-filter: blur(6px);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 13px; opacity: 0.85; }
+    .metrics-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    }
+    .pill strong { color: #99f6e4; }
+
+    main { margin-top: -22px; padding-bottom: 48px; }
+    .grid {
+      display: grid; grid-template-columns: 410px 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+    }
+    .card + .card { margin-top: 18px; }
+    .card-title {
+      font-size: 16px; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .subtitle { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface-soft); padding: 5px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 9px 10px;
+      border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
+      border-radius: 9px; font-size: 13.5px; color: var(--text);
+      background: #fff; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+    }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.55; }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; padding-top: 6px;
+      font-size: 13.5px; font-weight: 500;
+    }
+    .checkbox-row input { width: auto; }
+    .btn-primary {
+      width: 100%; margin-top: 16px; padding: 12px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .sample-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--surface-soft);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; color: #334155;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Result Hero */
+    .hero-val {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .price-main { font-size: 36px; font-weight: 800; color: var(--primary); letter-spacing: -0.8px; }
+    .price-sub { font-size: 15px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .conf-badge {
+      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+      padding: 8px 14px; border-radius: 12px; text-align: right;
+    }
+    .conf-badge .val { font-size: 20px; font-weight: 800; }
+    .conf-badge .lbl { font-size: 11.5px; opacity: 0.85; }
+
+    /* Range bar */
+    .range-box { margin-top: 16px; }
+    .range-labels { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .range-track {
+      height: 10px; background: linear-gradient(90deg, #99f6e4 0%, #0f766e 50%, #0e7490 100%);
+      border-radius: 999px; position: relative;
+    }
+    .range-dot {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      border: 4px solid var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* Asking price verdict */
+    .verdict-banner {
+      margin-top: 16px; padding: 12px 15px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 13.5px; font-weight: 600;
+    }
+    .verdict-banner.good_deal { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .verdict-banner.fair { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .verdict-banner.overpriced { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Two-column subgrid */
+    .subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    @media (max-width: 720px) { .subgrid { grid-template-columns: 1fr; } }
+
+    /* SHAP bars */
+    .shap-row {
+      display: grid; grid-template-columns: 1fr 110px 68px; align-items: center;
+      gap: 10px; padding: 7px 0; border-bottom: 1px dashed #eef2f7; font-size: 12.5px;
+    }
+    .shap-row:last-child { border-bottom: none; }
+    .shap-bar-wrap { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .shap-bar { height: 100%; border-radius: 999px; }
+    .shap-pos { background: var(--positive); }
+    .shap-neg { background: var(--negative); }
+    .shap-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .shap-val.pos { color: var(--positive); }
+    .shap-val.neg { color: var(--negative); }
+
+    /* POI list */
+    .poi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .poi-item {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .poi-item .k { font-size: 11.5px; color: var(--muted); }
+    .poi-item .v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+    /* Comps table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-weight: 700; color: var(--muted); background: var(--surface-soft); white-space: nowrap; }
+    .src-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .src-bds { background: #fee2e2; color: #991b1b; }
+    .src-fb { background: #dbeafe; color: #1e40af; }
+
+    .parsed-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 14px; font-size: 12.5px;
+    }
+    .parsed-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ptag {
+      background: #fff; border: 1px solid #cbd5e1; padding: 3px 9px;
+      border-radius: 6px; font-size: 12px;
+    }
+    .hidden { display: none !important; }
+    .empty-state {
+      text-align: center; padding: 48px 20px; color: var(--muted);
+    }
+    .error-msg {
+      margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+      background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">HN</div>
+          <div>
+            <h1>Hanoi Apartment AVM</h1>
+            <p>Mô hình ML định giá chung cư Hà Nội (tham khảo thuật toán OneHousing: LightGBM + Quantile + Comps + SHAP)</p>
+          </div>
+        </div>
+        <div class="metrics-pills" id="metrics-pills">
+          <div class="pill">Đang tải thông số mô hình...</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- LEFT: Input Panel -->
+      <section class="card">
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-form" onclick="switchTab('form')">Nhập thông số</button>
+          <button class="tab-btn" id="tab-fb" onclick="switchTab('fb')">Dán tin Facebook</button>
+        </div>
+
+        <!-- Tab 1: Structured Form -->
+        <form id="valuation-form">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="district">Quận / Huyện</label>
+              <select id="district"></select>
+            </div>
+            <div class="field full">
+              <label for="project_name">Dự án chung cư</label>
+              <select id="project_name"></select>
+            </div>
+            <div class="field">
+              <label for="building">Tòa nhà</label>
+              <select id="building"></select>
+            </div>
+            <div class="field">
+              <label for="floor">Tầng</label>
+              <input id="floor" type="number" min="1" max="55" value="18" required />
+            </div>
+            <div class="field">
+              <label for="area_m2">Diện tích thông thủy (m²)</label>
+              <input id="area_m2" type="number" step="0.5" min="25" max="250" value="68.5" required />
+            </div>
+            <div class="field">
+              <label for="bedrooms">Số phòng ngủ</label>
+              <select id="bedrooms">
+                <option value="1">1 PN / Studio</option>
+                <option value="2" selected>2 PN</option>
+                <option value="3">3 PN</option>
+                <option value="4">4 PN</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="balcony_direction">Hướng ban công</label>
+              <select id="balcony_direction"></select>
+            </div>
+            <div class="field">
+              <label for="furniture">Nội thất</label>
+              <select id="furniture"></select>
+            </div>
+            <div class="field full">
+              <label for="legal_status">Pháp lý</label>
+              <select id="legal_status"></select>
+            </div>
+            <div class="field full">
+              <label for="view_type">Tầm nhìn (View)</label>
+              <select id="view_type"></select>
+            </div>
+            <div class="field">
+              <label for="asking_price">Giá chủ rao (tỷ, tùy chọn)</label>
+              <input id="asking_price" type="number" step="0.05" min="0.5" max="60" placeholder="VD: 5.4" />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label class="checkbox-row">
+                <input id="is_corner" type="checkbox" /> Căn góc (2 mặt thoáng)
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-submit-form">Định giá ngay</button>
+        </form>
+
+        <!-- Tab 2: Raw Facebook Post Parser -->
+        <div id="fb-panel" class="hidden">
+          <div class="field">
+            <label for="fb_text">Dán nội dung bài rao bán chung cư trên Facebook</label>
+            <textarea id="fb_text" placeholder="Ví dụ: Chính chủ bán gấp căn góc 2PN 2VS 68.5m2 tòa S2.05 Vinhomes Smart City, tầng 18, ban công Đông Nam, full nội thất cao cấp, SĐCC, giá 5.15 tỷ"></textarea>
+          </div>
+          <div class="sample-links">
+            <button type="button" class="chip-btn" onclick="fillSampleFb(0)">Mẫu 1: Smart City</button>
+            <button type="button" class="chip-btn" onclick="fillSampleFb(1)">Mẫu 2: Times City</button>
+            <button type="button" class="chip-btn" onclick="fillSampleFb(2)">Mẫu 3: Ocean Park</button>
+          </div>
+          <button type="button" class="btn-primary" id="btn-submit-fb" onclick="submitFacebook()">Phân tích tin & Định giá</button>
+        </div>
+
+        <div id="form-error" class="error-msg hidden"></div>
+      </section>
+
+      <!-- RIGHT: Valuation Output -->
+      <section id="result-panel">
+        <div class="card empty-state" id="empty-state">
+          <h3>Sẵn sàng định giá chung cư Hà Nội</h3>
+          <p style="margin-top:6px;">Chọn thông số căn hộ hoặc dán bài rao Facebook để xem kết quả định giá AI, khoảng giá tin cậy, phân tích SHAP và các căn tương đồng.</p>
+        </div>
+
+        <div id="result-content" class="hidden">
+          <!-- Parsed FB summary (shown only for FB tab) -->
+          <div id="fb-parsed-card" class="parsed-box hidden">
+            <strong>Kết quả bóc tách NLP từ bài đăng Facebook:</strong>
+            <div class="parsed-tags" id="fb-parsed-tags"></div>
+          </div>
+
+          <!-- Hero valuation card -->
+          <div class="card">
+            <div class="hero-val">
+              <div>
+                <div class="subtitle" id="res-header-meta"></div>
+                <div class="price-main" id="res-total-price">-- tỷ</div>
+                <div class="price-sub" id="res-unit-price">-- triệu / m²</div>
+              </div>
+              <div class="conf-badge">
+                <div class="val" id="res-conf">--%</div>
+                <div class="lbl">Độ tin cậy AVM</div>
+              </div>
+            </div>
+
+            <div class="range-box">
+              <div class="range-labels">
+                <span id="res-range-low">Thấp: --</span>
+                <span id="res-range-mid"><strong>Giá trị ước tính</strong></span>
+                <span id="res-range-high">Cao: --</span>
+              </div>
+              <div class="range-track">
+                <div class="range-dot" id="res-range-dot" style="left: 50%;"></div>
+              </div>
+            </div>
+
+            <div id="verdict-banner" class="verdict-banner hidden"></div>
+          </div>
+
+          <!-- SHAP + Trend & POIs -->
+          <div class="subgrid">
+            <div class="card" style="margin-top:0;">
+              <div class="card-title">
+                <span>Yếu tố ảnh hưởng giá (SHAP)</span>
+                <span class="subtitle">triệu / m²</span>
+              </div>
+              <div id="shap-list"></div>
+            </div>
+
+            <div class="card" style="margin-top:0;">
+              <div class="card-title">
+                <span>Xu hướng giá 12 tháng</span>
+                <span class="subtitle">Trung vị tr/m²</span>
+              </div>
+              <div id="trend-chart"></div>
+              <div class="poi-grid" id="poi-grid"></div>
+            </div>
+          </div>
+
+          <!-- Comps Table -->
+          <div class="card">
+            <div class="card-title">
+              <span>Căn hộ tham chiếu tương đồng (Comparable Sales)</span>
+              <span class="subtitle">Nguồn: Batdongsan.com.vn & Facebook</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nguồn</th>
+                    <th>Ngày đăng</th>
+                    <th>Tòa / Tầng</th>
+                    <th>DT / PN</th>
+                    <th>Hướng / Nội thất</th>
+                    <th>Giá / m²</th>
+                    <th>Tổng giá</th>
+                    <th>Tương đồng</th>
+                  </tr>
+                </thead>
+                <tbody id="comps-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let allProjects = [];
+    const sampleFbPosts = [
+      "CHÍNH CHỦ CẦN BÁN GẤP căn góc 2PN 2VS 68.5m2 tòa S2.05 Vinhomes Smart City, tầng 18, ban công Đông Nam, view công viên, full nội thất cao cấp, SĐCC sẵn sàng giao dịch. Giá 5.35 tỷ có thương lượng nhẹ.",
+      "Bán nhanh căn đẹp Times City tòa Park 5, DT 82m2, 2PN 2VS, tầng 16, BC Nam, đầy đủ nội thất, sổ đỏ chính chủ. Giá 8.1 tỷ bao phí.",
+      "Gia đình chuyển nhượng căn hộ Masteri Waterfront Ocean Park tòa M2, 64m2, 2PN, tầng 22, ban công Đông Nam, view hồ điều hòa, nội thất cao cấp, HĐMB chờ sổ. Giá 4.75 tỷ."
+    ];
+
+    function switchTab(tab) {
+      document.getElementById("tab-form").classList.toggle("active", tab === "form");
+      document.getElementById("tab-fb").classList.toggle("active", tab === "fb");
+      document.getElementById("valuation-form").classList.toggle("hidden", tab !== "form");
+      document.getElementById("fb-panel").classList.toggle("hidden", tab !== "fb");
+      document.getElementById("form-error").classList.add("hidden");
+    }
+
+    function fillSampleFb(idx) {
+      document.getElementById("fb_text").value = sampleFbPosts[idx];
+    }
+
+    function populateSelect(id, items) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = items.map(v => `<option value="${v}">${v}</option>`).join("");
+    }
+
+    function onDistrictChange() {
+      const dist = document.getElementById("district").value;
+      const filtered = allProjects.filter(p => p.district === dist);
+      const projSel = document.getElementById("project_name");
+      projSel.innerHTML = filtered.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+      onProjectChange();
+    }
+
+    function onProjectChange() {
+      const pname = document.getElementById("project_name").value;
+      const proj = allProjects.find(p => p.name === pname);
+      if (!proj) return;
+      populateSelect("building", proj.buildings);
+      document.getElementById("floor").max = proj.max_floors;
+    }
+
+    async function init() {
+      const [projRes, metRes] = await Promise.all([
+        fetch("/api/projects").then(r => r.json()),
+        fetch("/api/metrics").then(r => r.json()),
+      ]);
+      allProjects = projRes.projects;
+      populateSelect("district", projRes.districts);
+      populateSelect("balcony_direction", projRes.options.directions);
+      populateSelect("furniture", projRes.options.furniture);
+      populateSelect("legal_status", projRes.options.legal_statuses);
+      populateSelect("view_type", projRes.options.view_types);
+
+      document.getElementById("district").value = "Nam Tu Liem";
+      document.getElementById("furniture").value = "Đầy đủ nội thất";
+      onDistrictChange();
+
+      document.getElementById("district").addEventListener("change", onDistrictChange);
+      document.getElementById("project_name").addEventListener("change", onProjectChange);
+
+      const m = metRes.hybrid_avm_metrics;
+      const d = metRes.dataset;
+      document.getElementById("metrics-pills").innerHTML = `
+        <div class="pill">Dữ liệu sạch: <strong>${d.total_clean_listings.toLocaleString()}</strong> tin (${d.projects_count} dự án)</div>
+        <div class="pill">MdAPE: <strong>${m.mdape_pct}%</strong></div>
+        <div class="pill">Sai số ≤10%: <strong>${m.ppe10_pct}%</strong></div>
+        <div class="pill">R²: <strong>${m.r2}</strong></div>
+      `;
+
+      // Run initial valuation so user immediately sees rich output
+      await submitForm();
+    }
+
+    function renderTrendSvg(trend) {
+      if (!trend || trend.length < 2) {
+        return `<div class="subtitle">Chưa đủ dữ liệu lịch sử cho dự án này.</div>`;
+      }
+      const w = 360, h = 120, pad = 22;
+      const vals = trend.map(t => t.median_price_m2);
+      const minV = Math.min(...vals) * 0.96;
+      const maxV = Math.max(...vals) * 1.04;
+      const pts = trend.map((t, i) => {
+        const x = pad + (i / (trend.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((t.median_price_m2 - minV) / Math.max(maxV - minV, 1)) * (h - pad * 2);
+        return [x, y, t];
+      });
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${h - pad} L${pts[0][0].toFixed(1)},${h - pad} Z`;
+      const first = trend[0], last = trend[trend.length - 1];
+      const growth = (((last.median_price_m2 - first.median_price_m2) / first.median_price_m2) * 100).toFixed(1);
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:125px; display:block;">
+          <defs>
+            <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f766e" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#0f766e" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#tg)" />
+          <path d="${linePath}" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
+          ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#0f766e"><title>${p[2].month}: ${p[2].median_price_m2} tr/m²</title></circle>`).join("")}
+          <text x="${pad}" y="${h - 4}" font-size="10" fill="#64748b">${first.month} (${first.median_price_m2})</text>
+          <text x="${w - pad}" y="${h - 4}" font-size="10" fill="#0f766e" font-weight="700" text-anchor="end">${last.month}: ${last.median_price_m2} tr/m² (${growth >= 0 ? "+" : ""}${growth}%)</text>
+        </svg>
+      `;
+    }
+
+    function renderResult(data, parsedFb = null) {
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("result-content").classList.remove("hidden");
+      document.getElementById("form-error").classList.add("hidden");
+
+      const fbCard = document.getElementById("fb-parsed-card");
+      if (parsedFb) {
+        fbCard.classList.remove("hidden");
+        document.getElementById("fb-parsed-tags").innerHTML = [
+          `Dự án: <b>${parsedFb.project_name}</b>`,
+          `Tòa: <b>${parsedFb.building}</b>`,
+          `DT: <b>${parsedFb.area_m2} m²</b>`,
+          `<b>${parsedFb.bedrooms}PN / ${parsedFb.bathrooms}VS</b>`,
+          `Tầng: <b>${parsedFb.floor}</b>`,
+          `BC: <b>${parsedFb.balcony_direction}</b>`,
+          `Nội thất: <b>${parsedFb.furniture}</b>`,
+          `Pháp lý: <b>${parsedFb.legal_status}</b>`,
+          parsedFb.total_price_billion ? `Giá rao: <b>${parsedFb.total_price_billion} tỷ</b>` : `Giá rao: <b>Chưa ghi rõ</b>`,
+        ].map(t => `<span class="ptag">${t}</span>`).join("");
+      } else {
+        fbCard.classList.add("hidden");
+      }
+
+      const v = data.valuation;
+      const inp = data.input_summary;
+      document.getElementById("res-header-meta").textContent =
+        `${inp.project_name} • Tòa ${inp.building} • Tầng ${inp.floor} • ${inp.area_m2} m² • ${inp.bedrooms}PN • ${inp.balcony_direction}`;
+      document.getElementById("res-total-price").textContent = `${v.total_price_billion.toFixed(2)} tỷ VNĐ`;
+      document.getElementById("res-unit-price").textContent = `${v.price_per_m2_million.toFixed(1)} triệu / m²`;
+      document.getElementById("res-conf").textContent = `${v.confidence_score}%`;
+
+      document.getElementById("res-range-low").textContent =
+        `Thấp: ${v.total_price_low_billion.toFixed(2)} tỷ (${v.price_m2_low} tr/m²)`;
+      document.getElementById("res-range-high").textContent =
+        `Cao: ${v.total_price_high_billion.toFixed(2)} tỷ (${v.price_m2_high} tr/m²)`;
+      const posPct = Math.max(8, Math.min(92,
+        ((v.total_price_billion - v.total_price_low_billion) /
+          Math.max(v.total_price_high_billion - v.total_price_low_billion, 0.01)) * 100
+      ));
+      document.getElementById("res-range-dot").style.left = `${posPct}%`;
+
+      const verdictEl = document.getElementById("verdict-banner");
+      if (data.asking_analysis) {
+        const a = data.asking_analysis;
+        verdictEl.className = `verdict-banner ${a.badge}`;
+        const sign = a.diff_pct >= 0 ? "+" : "";
+        verdictEl.innerHTML = `
+          <span>So sánh giá rao ${a.asking_price_billion} tỷ (${a.asking_price_m2} tr/m²): <strong>${a.verdict}</strong></span>
+          <span>Chênh lệch: ${sign}${a.diff_pct}% (${sign}${a.diff_billion} tỷ)</span>
+        `;
+      } else {
+        verdictEl.classList.add("hidden");
+      }
+
+      // SHAP drivers
+      const maxShap = Math.max(...data.shap_drivers.map(d => Math.abs(d.impact_tr_m2)), 1);
+      document.getElementById("shap-list").innerHTML = data.shap_drivers.map(d => {
+        const pct = Math.min(100, (Math.abs(d.impact_tr_m2) / maxShap) * 100);
+        const isPos = d.impact_tr_m2 >= 0;
+        return `
+          <div class="shap-row">
+            <span>${d.label}</span>
+            <div class="shap-bar-wrap">
+              <div class="shap-bar ${isPos ? "shap-pos" : "shap-neg"}" style="width:${pct.toFixed(0)}%"></div>
+            </div>
+            <span class="shap-val ${isPos ? "pos" : "neg"}">${isPos ? "+" : ""}${d.impact_tr_m2.toFixed(1)}</span>
+          </div>
+        `;
+      }).join("");
+
+      // Trend + POIs
+      document.getElementById("trend-chart").innerHTML = renderTrendSvg(data.project_trend);
+      const sp = data.spatial_profile;
+      document.getElementById("poi-grid").innerHTML = `
+        <div class="poi-item"><div class="k">Cách Hồ Hoàn Kiếm</div><div class="v">${sp.dist_cbd_km} km</div></div>
+        <div class="poi-item"><div class="k">Ga Metro gần nhất</div><div class="v">${sp.dist_metro_km} km (${sp.nearest_metro})</div></div>
+        <div class="poi-item"><div class="k">Chủ đầu tư / Bàn giao</div><div class="v">${sp.developer} (${sp.handover_year})</div></div>
+        <div class="poi-item"><div class="k">Điểm tiện ích nội khu</div><div class="v">${sp.amenity_score} / 10</div></div>
+      `;
+
+      // Comps table
+      document.getElementById("comps-tbody").innerHTML = data.comps.map(c => `
+        <tr>
+          <td><span class="src-badge ${c.source === "batdongsan" ? "src-bds" : "src-fb"}">${c.source === "batdongsan" ? "Batdongsan" : "Facebook"}</span></td>
+          <td>${c.posted_date}</td>
+          <td>${c.building} • T${c.floor}</td>
+          <td>${c.area_m2} m² • ${c.bedrooms}PN</td>
+          <td>${c.balcony_direction} • ${c.furniture}</td>
+          <td><strong>${c.price_per_m2} tr</strong></td>
+          <td>${c.total_price_billion} tỷ</td>
+          <td><strong style="color:var(--primary)">${c.similarity_pct}%</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    async function submitForm(ev) {
+      if (ev) ev.preventDefault();
+      const btn = document.getElementById("btn-submit-form");
+      btn.disabled = true;
+      try {
+        const askingVal = document.getElementById("asking_price").value;
+        const payload = {
+          district: document.getElementById("district").value,
+          project_name: document.getElementById("project_name").value,
+          building: document.getElementById("building").value,
+          area_m2: parseFloat(document.getElementById("area_m2").value),
+          bedrooms: parseInt(document.getElementById("bedrooms").value, 10),
+          bathrooms: parseInt(document.getElementById("bedrooms").value, 10) === 1 ? 1 : 2,
+          floor: parseInt(document.getElementById("floor").value, 10),
+          balcony_direction: document.getElementById("balcony_direction").value,
+          furniture: document.getElementById("furniture").value,
+          legal_status: document.getElementById("legal_status").value,
+          view_type: document.getElementById("view_type").value,
+          is_corner: document.getElementById("is_corner").checked ? 1 : 0,
+          asking_price_billion: askingVal ? parseFloat(askingVal) : null,
+        };
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi định giá");
+        renderResult(data, null);
+      } catch (err) {
+        const el = document.getElementById("form-error");
+        el.textContent = err.message;
+        el.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitFacebook() {
+      const text = document.getElementById("fb_text").value.trim();
+      if (text.length < 10) {
+        const el = document.getElementById("form-error");
+        el.textContent = "Vui lòng dán nội dung bài đăng Facebook dài hơn 10 ký tự.";
+        el.classList.remove("hidden");
+        return;
+      }
+      const btn = document.getElementById("btn-submit-fb");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/predict-facebook", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+        if (data.error || !data.valuation_result) {
+          throw new Error(data.error || "Không thể phân tích bài đăng.");
+        }
+        renderResult(data.valuation_result, data.parsed);
+      } catch (err) {
+        const el = document.getElementById("form-error");
+        el.textContent = err.message;
+        el.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("valuation-form").addEventListener("submit", submitForm);
+    init();
+  </script>
+</body>
+</html>
