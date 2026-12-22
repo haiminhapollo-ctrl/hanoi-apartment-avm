@@ -14,6 +14,7 @@ Hệ thống **Automated Valuation Model (AVM)** định giá chung cư dự án
 - **Point Estimate:** `LightGBMRegressor` dự đoán `log(giá/m²)`.
 - **Khoảng giá tin cậy:** `LightGBM Quantile Regression` (`P10` – `P90`).
 - **Giải thích kết quả:** `SHAP TreeExplainer` quy đổi trực tiếp sang tác động `± triệu/m²` cho từng yếu tố.
+- **Dự báo quỹ đạo giá tương lai (1–5 năm):** Mô phỏng 4 kịch bản cho nhà đầu tư dựa trên 3 cơn sóng lịch sử chung cư Hà Nội (**2011** đảo chiều lãi suất cao, **2022** siết tín dụng đi ngang rồi bật lại, **2024** tăng nóng khan hiếm nguồn cung, và **Kịch bản Cơ sở** trọng số chu kỳ), hiệu chỉnh theo alpha/beta riêng của từng dự án (gần Metro/CBD, hạng CĐT, tuổi nhà, pháp lý) kèm ước tính **CAGR lãi vốn, lợi suất cho thuê ròng và Stress-test drawdown**.
 - **Facebook NLP Parser:** Tự động bóc tách bài rao bán văn bản tự do trên Facebook (`2PN+1`, `68.5m2`, `BC ĐN`, `SĐCC`, `giá 5.25 tỷ`...) sang dữ liệu có cấu trúc và so sánh giá chủ rao với giá thị trường.
 
 ## Cấu trúc dự án
@@ -32,7 +33,8 @@ hanoi-apartment-avm/
 │   │   └── avm_features.py         # Feature Engineering 5 trụ cột + CompsEngine
 │   └── models/
 │       ├── train_avm.py            # Huấn luyện theo temporal split (80/20) & đánh giá AVM
-│       └── predictor.py            # Inference engine (Structured + Facebook post + SHAP + Comps)
+│       ├── trajectory_forecaster.py# Dự báo quỹ đạo giá 1–5 năm theo chu kỳ sóng 2011 / 2022 / 2024
+│       └── predictor.py            # Inference engine (Structured + Facebook post + SHAP + Comps + Forecast)
 ├── app/
 │   ├── api.py                      # FastAPI REST API
 │   └── static/index.html           # Giao diện Web App định giá tương tự OneHousing

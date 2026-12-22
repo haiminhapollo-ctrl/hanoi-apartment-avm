@@ -67,6 +67,13 @@ def test_avm_predictor_structured_and_monotonic() -> None:
     assert len(res["shap_drivers"]) >= 3
     assert res["asking_analysis"] is not None
 
+    fc = res["trajectory_forecast"]
+    assert set(fc["scenarios"].keys()) == {"base", "wave_2024", "wave_2022", "wave_2011"}
+    assert len(fc["scenarios"]["base"]["points"]) == 6  # 2026 + 5 years
+    assert fc["scenarios"]["wave_2024"]["summary_metrics"]["end_total_billion"] > fc["scenarios"]["wave_2011"]["summary_metrics"]["end_total_billion"]
+    assert fc["scenarios"]["wave_2011"]["summary_metrics"]["max_drawdown_pct"] < 0
+    assert 2.5 <= fc["structural_profile"]["net_rental_yield_pct"] <= 6.0
+
 
 def test_fastapi_endpoints() -> None:
     client = TestClient(app)
@@ -99,12 +106,16 @@ def test_fastapi_endpoints() -> None:
             "view_type": "View nội khu / công viên",
             "is_corner": 0,
             "asking_price_billion": 8.0,
+            "horizon_years": 5,
         },
     )
     assert pred_resp.status_code == 200
     body = pred_resp.json()
     assert body["valuation"]["total_price_billion"] > 5.0
     assert body["asking_analysis"]["verdict"]
+    assert "wave_2011" in body["trajectory_forecast"]["scenarios"]
+    assert "wave_2022" in body["trajectory_forecast"]["scenarios"]
+    assert "wave_2024" in body["trajectory_forecast"]["scenarios"]
 
     fb_resp = client.post(
         "/api/predict-facebook",
@@ -116,3 +127,4 @@ def test_fastapi_endpoints() -> None:
     fb_body = fb_resp.json()
     assert fb_body["error"] is None
     assert fb_body["valuation_result"]["valuation"]["price_per_m2_million"] > 40.0
+    assert fb_body["valuation_result"]["trajectory_forecast"]["horizon_years"] == 5

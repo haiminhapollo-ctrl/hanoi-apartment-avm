@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -17,6 +18,7 @@ from src.config import (
     FURNITURE_LEVELS,
     HANOI_PROJECTS,
     LEGAL_STATUSES,
+    MODELS_DIR,
     VIEW_TYPES,
 )
 from src.models.predictor import HanoiApartmentAVM
@@ -25,8 +27,11 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
     title="Hanoi Apartment AVM API",
-    description="Hệ thống định giá chung cư Hà Nội tham khảo thuật toán AVM của OneHousing (LightGBM + Quantile + Comps + SHAP)",
-    version="1.0.0",
+    description=(
+        "Hệ thống định giá chung cư Hà Nội tham khảo thuật toán AVM của OneHousing "
+        "(LightGBM + Quantile + Comps + SHAP + Dự báo quỹ đạo sóng 2011/2022/2024)"
+    ),
+    version="1.1.0",
 )
 
 app.add_middleware(
@@ -60,6 +65,7 @@ class ValuationRequest(BaseModel):
     view_type: str = Field("View nội khu / công viên")
     is_corner: int = Field(0, ge=0, le=1)
     asking_price_billion: Optional[float] = Field(None, gt=0.0, le=80.0)
+    horizon_years: int = Field(5, ge=1, le=5)
 
 
 class FacebookPostRequest(BaseModel):
@@ -71,6 +77,7 @@ class FacebookPostRequest(BaseModel):
             "tầng 18, ban công Đông Nam, full nội thất cao cấp, SĐCC, giá 5.25 tỷ"
         ],
     )
+    horizon_years: int = Field(5, ge=1, le=5)
 
 
 @app.get("/api/health")
@@ -106,6 +113,9 @@ def list_projects() -> Dict[str, Any]:
 
 @app.get("/api/metrics")
 def get_metrics() -> Dict[str, Any]:
+    metrics_file = MODELS_DIR / "metrics.json"
+    if metrics_file.exists():
+        return json.loads(metrics_file.read_text(encoding="utf-8"))
     avm = get_avm()
     return avm.metrics
 
@@ -115,8 +125,9 @@ def predict_valuation(req: ValuationRequest) -> Dict[str, Any]:
     try:
         avm = get_avm()
         return avm.predict(
-            unit=req.model_dump(exclude={"asking_price_billion"}),
+            unit=req.model_dump(exclude={"asking_price_billion", "horizon_years"}),
             asking_price_billion=req.asking_price_billion,
+            horizon_years=req.horizon_years,
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -124,8 +135,11 @@ def predict_valuation(req: ValuationRequest) -> Dict[str, Any]:
 
 @app.post("/api/predict-facebook")
 def predict_from_facebook(req: FacebookPostRequest) -> Dict[str, Any]:
-    avm = get_avm()
-    return avm.predict_from_facebook_post(req.text)
+    try:
+        avm = get_avm()
+        return avm.predict_from_facebook_post(req.text, horizon_years=req.horizon_years)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 if STATIC_DIR.exists():

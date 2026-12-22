@@ -20,6 +20,7 @@ from src.features.avm_features import (
     CompsEngine,
 )
 from src.features.spatial_features import get_project_spatial_profile
+from src.models.trajectory_forecaster import forecast_price_trajectory
 
 
 class HanoiApartmentAVM:
@@ -117,8 +118,9 @@ class HanoiApartmentAVM:
         self,
         unit: Dict[str, Any],
         asking_price_billion: Optional[float] = None,
+        horizon_years: int = 5,
     ) -> Dict[str, Any]:
-        """Estimate apartment valuation, confidence interval, Comps, and SHAP breakdown."""
+        """Estimate apartment valuation, confidence interval, Comps, SHAP, and future trajectory."""
         project_name = str(unit["project_name"])
         proj_info = PROJECT_BY_NAME.get(project_name)
         district = str(unit.get("district") or (proj_info.district if proj_info else "Nam Tu Liem"))
@@ -170,6 +172,16 @@ class HanoiApartmentAVM:
                 "badge": badge,
             }
 
+        trajectory = forecast_price_trajectory(
+            current_price_m2=pred_m2,
+            area_m2=area_m2,
+            unit=unit_norm,
+            spatial=spatial,
+            project_trend=trend,
+            asking_price_billion=asking_price_billion,
+            horizon_years=horizon_years,
+        )
+
         return {
             "valuation": {
                 "price_per_m2_million": round(pred_m2, 1),
@@ -202,9 +214,10 @@ class HanoiApartmentAVM:
             "comps": comps_neighbors,
             "project_trend": trend,
             "asking_analysis": asking_analysis,
+            "trajectory_forecast": trajectory,
         }
 
-    def predict_from_facebook_post(self, raw_text: str) -> Dict[str, Any]:
+    def predict_from_facebook_post(self, raw_text: str, horizon_years: int = 5) -> Dict[str, Any]:
         """Parse an unstructured Vietnamese Facebook apartment post and immediately valuate it."""
         parsed = parse_facebook_post(raw_text)
         if not parsed["project_name"] or not parsed["area_m2"]:
@@ -219,6 +232,7 @@ class HanoiApartmentAVM:
         result = self.predict(
             unit=parsed,
             asking_price_billion=parsed.get("total_price_billion"),
+            horizon_years=horizon_years,
         )
         return {
             "parsed": parsed,
