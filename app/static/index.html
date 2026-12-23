@@ -3,522 +3,2285 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hanoi AVM v2 — Định Giá Cấp Mã Căn & Dự Báo Chu Kỳ Giá Hà Nội</title>
+  <title>Hanoi Apartment AVM v3 — Modern Proptech Valuation &amp; Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #0f766e;
-      --primary-hover: #0d625b;
-      --accent: #0284c7;
-      --positive: #059669;
-      --negative: #dc2626;
-      --warning: #d97706;
-      --radius: 14px;
-      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      /* Canvas & Surfaces */
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-subtle: #FBFBFA;
+      --surface-muted: #F3F4F6;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+
+      /* Typography */
+      --text: #0F172A;
+      --text-secondary: #334155;
+      --muted: #64748B;
+      --muted-light: #94A3B8;
+
+      /* Brand — Deep Forest Green */
+      --brand: #1B4332;
+      --brand-hover: #143326;
+      --brand-accent: #2C5E3B;
+      --brand-soft: #EEF4F0;
+      --brand-border: #C4D9CC;
+      --brand-ring: rgba(27, 67, 50, 0.14);
+
+      /* Semantic */
+      --positive: #1B4332;
+      --positive-bright: #059669;
+      --positive-soft: #ECFDF5;
+      --positive-border: #A7F3D0;
+
+      --warning: #D97706;
+      --warning-text: #92400E;
+      --warning-soft: #FFFBEB;
+      --warning-border: #FDE68A;
+
+      --negative: #DC2626;
+      --negative-text: #991B1B;
+      --negative-soft: #FEF2F2;
+      --negative-border: #FECACA;
+
+      --info: #1D4ED8;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+
+      /* Radii & Shadows (Tremor / shadcn style) */
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+      --shadow-pop: 0 10px 25px -5px rgba(15, 23, 42, 0.10), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+
+      /* Fonts */
+      --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      overflow-x: hidden;
     }
-    header {
-      background: linear-gradient(135deg, #0b3b3c 0%, #0f766e 60%, #115e59 100%);
-      color: #fff;
-      padding: 24px 24px 34px;
-    }
-    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
-    .header-top {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      width: 42px; height: 42px; border-radius: 11px;
-      background: rgba(255,255,255,0.16); backdrop-filter: blur(6px);
-      display: grid; place-items: center; font-weight: 800; font-size: 18px;
-    }
-    .brand h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; }
-    .brand p { font-size: 12.5px; opacity: 0.88; }
-    .metrics-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22);
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500;
-    }
-    .pill strong { color: #99f6e4; }
 
-    main { margin-top: -20px; padding-bottom: 56px; }
-    .grid {
-      display: grid; grid-template-columns: 415px 1fr; gap: 22px; align-items: start;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
 
+    /* Lucide SVG Icon helper */
+    .icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+      vertical-align: -2px;
+    }
+    .icon-xs { width: 12px; height: 12px; stroke-width: 2.2; }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-md { width: 16px; height: 16px; }
+    .icon-lg { width: 18px; height: 18px; }
+
+    /* ============================================
+       STICKY TOPBAR HEADER (64px)
+    ============================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 64px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .topbar::before {
+      content: "";
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, var(--brand) 0%, var(--brand-accent) 60%, #40916C 100%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .topbar-inner {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--brand);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .version-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      white-space: nowrap;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 440px;
+    }
+
+    /* Metric Pills with hover tooltips */
+    .metrics-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: help;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .metric-pill:hover {
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--text-secondary);
+    }
+
+    .metric-pill strong {
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-pill .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-accent);
+      flex-shrink: 0;
+    }
+
+    .metric-pill .pill-tooltip {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 240px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: #0F172A;
+      color: #F8FAFC;
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.45;
+      white-space: normal;
+      box-shadow: var(--shadow-pop);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .metric-pill .pill-tooltip::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      right: 16px;
+      width: 8px;
+      height: 8px;
+      background: #0F172A;
+      transform: rotate(45deg);
+    }
+
+    .metric-pill:hover .pill-tooltip,
+    .metric-pill:focus-visible .pill-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* ============================================
+       MAIN WORKSPACE LAYOUT
+    ============================================ */
+    main {
+      padding: 20px 0 64px;
+    }
+
+    .workspace {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      width: 100%;
+    }
+
+    /* Left Sticky Sidebar Form */
+    .sidebar {
+      width: 380px;
+      flex: 0 0 380px;
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 6.25rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @media (min-width: 1280px) {
+      .sidebar {
+        width: 400px;
+        flex: 0 0 400px;
+      }
+    }
+
+    /* Right Main Analytics Panel */
+    .main-panel {
+      flex: 1 1 0%;
+      min-width: 0; /* CRITICAL: prevents grid/table/svg overflow */
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 1023px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        flex: 1 1 auto;
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .main-panel {
+        width: 100%;
+      }
+      .brand p {
+        max-width: 100%;
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .topbar {
+        position: static;
+      }
+      .container {
+        padding: 0 14px;
+      }
+    }
+
+    /* ============================================
+       CARDS (Tremor / shadcn style)
+    ============================================ */
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      padding: 20px;
+      min-width: 0;
+      width: 100%;
     }
-    .card + .card { margin-top: 18px; }
+
+    .sidebar-card {
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
     .card-title {
-      font-size: 15.5px; font-weight: 700; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+      line-height: 1.3;
     }
-    .subtitle { font-size: 12.5px; color: var(--muted); font-weight: 400; }
 
-    /* Tabs */
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ============================================
+       SIDEBAR TABS (shadcn Segmented Control)
+    ============================================ */
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--surface-soft); padding: 5px; border-radius: 10px;
-      border: 1px solid var(--border); margin-bottom: 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
+
     .tab-btn {
-      border: none; background: transparent; padding: 8.5px 10px;
-      border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--muted);
-      cursor: pointer; transition: all 0.15s;
-    }
-    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-
-    /* Form */
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field.full { grid-column: 1 / -1; }
-    label { font-size: 12px; font-weight: 600; color: #334155; }
-    input, select, textarea {
-      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
-      border-radius: 9px; font-size: 13px; color: var(--text);
-      background: #fff; font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
-    }
-    textarea { min-height: 145px; resize: vertical; line-height: 1.55; }
-
-    /* Floor-plan Axis Grid */
-    .axis-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-top: 2px;
-    }
-    .axis-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11.5px; color: #334155; margin-bottom: 7px; flex-wrap: wrap; gap: 4px;
-    }
-    .axis-grid {
-      display: flex; flex-wrap: wrap; gap: 5px; max-height: 112px; overflow-y: auto;
-    }
-    .axis-chip {
-      border: 1.5px solid #cbd5e1; background: #fff; border-radius: 7px;
-      padding: 4px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-      color: #334155; transition: all 0.12s;
-    }
-    .axis-chip.vip { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
-    .axis-chip.discount { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
-    .axis-chip.selected {
-      border-color: var(--primary); background: var(--primary); color: #fff;
-      box-shadow: 0 2px 6px rgba(15,118,110,0.28);
-    }
-    .axis-legend {
-      display: flex; gap: 10px; font-size: 10.5px; color: var(--muted); margin-top: 6px; flex-wrap: wrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
-    .flags-box {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
-      padding: 9px 10px;
+    .tab-btn:hover {
+      color: var(--text);
     }
-    .checkbox-row {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 500; cursor: pointer; color: #334155;
-    }
-    .checkbox-row input { width: auto; }
 
-    .btn-primary {
-      width: 100%; margin-top: 14px; padding: 11.5px; border: none; border-radius: 10px;
-      background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 700;
-      cursor: pointer; transition: background 0.15s;
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      border-color: var(--border);
+      box-shadow: var(--shadow-xs);
     }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
-    .sample-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .chip-btn {
-      border: 1px solid var(--border); background: var(--surface-soft);
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; color: #334155;
+
+    /* ============================================
+       FORM SECTIONS & INPUTS
+    ============================================ */
+    .form-section {
+      padding-top: 13px;
+      margin-top: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section:first-child {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface);
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      padding-right: 28px;
       cursor: pointer;
     }
-    .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* Result Hero */
-    .hero-val {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      flex-wrap: wrap; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-ring);
     }
-    .price-main { font-size: 34px; font-weight: 800; color: var(--primary); letter-spacing: -0.8px; }
-    .price-sub { font-size: 14.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-    .conf-badge {
-      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
-      padding: 8px 14px; border-radius: 12px; text-align: right;
-    }
-    .conf-badge .val { font-size: 20px; font-weight: 800; }
-    .conf-badge .lbl { font-size: 11.5px; opacity: 0.85; }
 
-    /* Range bar */
-    .range-box { margin-top: 14px; }
-    .range-labels { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+    textarea {
+      height: auto;
+      min-height: 148px;
+      padding: 10px 11px;
+      resize: vertical;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+
+    /* ============================================
+       FLOORPLAN AXIS GRID (Vector Icons + Tiles)
+    ============================================ */
+    .axis-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .axis-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .axis-header-top {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .axis-header-sub {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .axis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 6px;
+      max-height: 168px;
+      overflow-y: auto;
+      padding: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
+    }
+
+    .axis-chip {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .axis-chip:hover {
+      border-color: var(--brand-accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .axis-chip-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .axis-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94A3B8;
+      flex-shrink: 0;
+    }
+
+    .axis-chip-meta {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .axis-chip.vip {
+      border-color: #B7E4C7;
+      background: #F4FAF6;
+      color: var(--brand);
+    }
+    .axis-chip.vip .axis-dot {
+      background: #1B4332;
+    }
+    .axis-chip.vip .axis-chip-meta {
+      color: var(--brand-accent);
+    }
+
+    .axis-chip.discount {
+      border-color: var(--negative-border);
+      background: var(--negative-soft);
+      color: var(--negative-text);
+    }
+    .axis-chip.discount .axis-dot {
+      background: var(--negative);
+    }
+    .axis-chip.discount .axis-chip-meta {
+      color: #B91C1C;
+    }
+
+    .axis-chip.selected {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2px var(--brand-ring), var(--shadow-xs);
+      transform: translateY(0);
+    }
+    .axis-chip.selected .axis-dot {
+      background: #A7F3D0;
+    }
+    .axis-chip.selected .axis-chip-meta {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .axis-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .legend-dot-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ============================================
+       MICRO-LAYOUT CHECKBOX FLAGS
+    ============================================ */
+    .flags-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6.5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      line-height: 1.25;
+      user-select: none;
+    }
+
+    .checkbox-row:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .checkbox-row:has(input:checked) {
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--brand);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid var(--brand);
+      border-radius: 10px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-primary:disabled .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sample-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    /* ============================================
+       HERO VALUATION CARD
+    ============================================ */
+    .hero-card {
+      padding: 22px 24px;
+    }
+
+    .hero-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-price-block {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .price-main {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .price-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .price-sub {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Radial Confidence Gauge */
+    .conf-gauge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    .radial-gauge {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .radial-gauge svg {
+      width: 56px;
+      height: 56px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .radial-gauge-bg {
+      fill: none;
+      stroke: #D1E3D8;
+      stroke-width: 5.5;
+    }
+
+    .radial-gauge-progress {
+      fill: none;
+      stroke: var(--brand);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease;
+    }
+
+    .radial-gauge-value {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conf-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .conf-meta-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .conf-meta-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand-accent);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    /* Modern Range Bar */
+    .range-box {
+      margin-top: 18px;
+      padding: 14px 16px 16px;
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .range-labels {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-label-low {
+      text-align: left;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .range-label-mid {
+      text-align: center;
+      color: var(--brand);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .range-label-high {
+      text-align: right;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    @media (max-width: 580px) {
+      .range-labels {
+        grid-template-columns: 1fr 1fr;
+      }
+      .range-label-mid {
+        display: none;
+      }
+    }
+
+    .range-track-container {
+      position: relative;
+      padding: 10px 0 6px;
+    }
+
     .range-track {
-      height: 10px; background: linear-gradient(90deg, #99f6e4 0%, #0f766e 50%, #0e7490 100%);
-      border-radius: 999px; position: relative;
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #E5E7EB;
     }
+
+    .range-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #B7E4C7 0%, #2C5E3B 50%, #1B4332 100%);
+    }
+
+    /* Estimate Marker */
     .range-dot {
-      position: absolute; top: 50%; transform: translate(-50%, -50%);
-      width: 18px; height: 18px; border-radius: 50%; background: #fff;
-      border: 4px solid var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 4px solid var(--brand);
+      box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14), 0 2px 6px rgba(15, 23, 42, 0.18);
+      z-index: 3;
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Banners */
+    /* Asking Price Marker on the Range Bar */
+    .range-ask-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: auto;
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .range-ask-pin {
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      border-radius: 2px;
+      background: var(--negative);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+
+    .range-ask-marker.good .range-ask-pin { background: var(--positive-bright); }
+    .range-ask-marker.fair .range-ask-pin { background: var(--warning); }
+    .range-ask-marker.over .range-ask-pin { background: var(--negative); }
+
+    .range-ask-tag {
+      position: absolute;
+      bottom: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #FFFFFF;
+      background: var(--negative);
+      box-shadow: var(--shadow-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-ask-marker.good .range-ask-tag { background: var(--positive-bright); }
+    .range-ask-marker.fair .range-ask-tag { background: var(--warning); }
+    .range-ask-marker.over .range-ask-tag { background: var(--negative); }
+
+    .range-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .range-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 2px solid var(--brand);
+      background: #fff;
+      display: inline-block;
+    }
+
+    .diamond-swatch {
+      width: 8px;
+      height: 8px;
+      transform: rotate(45deg);
+      border-radius: 1.5px;
+      background: var(--negative);
+      display: inline-block;
+    }
+
+    /* Verdict / Status Banners */
     .verdict-banner {
-      margin-top: 14px; padding: 11px 14px; border-radius: 10px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      font-size: 13px; font-weight: 600;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
     }
-    .verdict-banner.good_deal, .verdict-banner.attractive { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .verdict-banner.fair, .verdict-banner.balanced { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .verdict-banner.overpriced, .verdict-banner.cautious { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
-    /* Micro-layout & Launch Price Card */
-    .micro-kpis {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;
+    .verdict-banner strong {
+      font-weight: 700;
     }
-    @media (max-width: 720px) { .micro-kpis { grid-template-columns: 1fr 1fr; } }
+
+    .verdict-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .verdict-banner-right {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(0,0,0,0.06);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .verdict-banner.good_deal,
+    .verdict-banner.attractive {
+      background: var(--positive-soft);
+      color: #065F46;
+      border: 1px solid var(--positive-border);
+    }
+
+    .verdict-banner.fair,
+    .verdict-banner.balanced {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .verdict-banner.overpriced,
+    .verdict-banner.cautious {
+      background: var(--negative-soft);
+      color: var(--negative-text);
+      border: 1px solid var(--negative-border);
+    }
+
+    /* ============================================
+       KPI GRIDS (Micro-Layout & Investor)
+    ============================================ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 1280px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .kpi-box {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      transition: border-color 0.15s ease;
     }
-    .kpi-box .k { font-size: 11px; color: var(--muted); }
-    .kpi-box .v { font-size: 16px; font-weight: 800; margin-top: 2px; color: var(--text); }
-    .kpi-box .v.pos { color: var(--positive); }
+
+    .kpi-box:hover {
+      border-color: var(--border-strong);
+    }
+
+    .kpi-box .k-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+    }
+
+    .kpi-box .v {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-box .v.pos { color: var(--brand-accent); }
     .kpi-box .v.neg { color: var(--negative); }
+    .kpi-box .v.warn { color: var(--warning); }
 
-    .badge-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
-    .m-badge {
-      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    .kpi-box .k-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
     }
-    .m-badge.good { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .m-badge.warn { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
-    /* Forecast Module */
-    .investor-kpis {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 14px;
+    .kpi-box .k-sub strong {
+      color: var(--text-secondary);
+      font-weight: 600;
     }
-    @media (max-width: 720px) { .investor-kpis { grid-template-columns: 1fr 1fr; } }
 
+    /* Insight List (replaces raw checkmark pills) */
+    .axis-note-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+
+    .insight-item.good {
+      background: #F6FAF7;
+      border-color: #DCE9E0;
+      color: var(--brand);
+    }
+
+    .insight-item.warn {
+      background: var(--negative-soft);
+      border-color: var(--negative-border);
+      color: var(--negative-text);
+    }
+
+    .insight-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .insight-item.good .insight-icon {
+      background: #D8EDE0;
+      color: var(--brand);
+    }
+
+    .insight-item.warn .insight-icon {
+      background: #FEE2E2;
+      color: var(--negative);
+    }
+
+    /* ============================================
+       FORECAST CHARTS & SCENARIO CARDS
+    ============================================ */
+    .chart-shell {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 14px 12px 10px;
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      box-shadow: var(--shadow-pop);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .chart-tooltip .tt-head {
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: #E2E8F0;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Scenario Selector Cards */
     .scenario-cards {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+      padding: 5px;
+      border-radius: var(--radius);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
     }
-    @media (max-width: 820px) { .scenario-cards { grid-template-columns: 1fr 1fr; } }
+
+    @media (min-width: 900px) {
+      .scenario-cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .sc-card {
-      border: 1.5px solid var(--border); border-radius: 11px; padding: 10px 11px;
-      background: #fff; cursor: pointer; transition: all 0.15s; text-align: left;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      font-family: inherit;
+      min-width: 0;
     }
-    .sc-card:hover { border-color: #94a3b8; }
+
+    .sc-card:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
     .sc-card.active {
-      border-color: var(--primary); background: #f0fdfa;
-      box-shadow: 0 4px 12px rgba(15,118,110,0.10);
+      background: var(--surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand), var(--shadow-xs);
     }
-    .sc-head { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; }
-    .sc-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .sc-price { font-size: 15.5px; font-weight: 800; margin-top: 4px; }
-    .sc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .sc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sc-head-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sc-prob {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sc-price {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .sc-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
 
     .sc-detail-box {
-      margin-top: 14px; background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 11px; padding: 13px;
+      margin-top: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
     }
-    .sc-detail-desc { font-size: 12.5px; color: #334155; margin-bottom: 10px; }
 
-    .factor-list { margin-top: 12px; padding-left: 18px; font-size: 12.5px; color: #334155; }
-    .factor-list li { margin-bottom: 4px; }
+    .sc-detail-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
 
-    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin-bottom: 8px; }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #334155; }
+    .factor-list {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+      list-style: none;
+    }
 
-    /* Two-column subgrid */
-    .subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
-    @media (max-width: 720px) { .subgrid { grid-template-columns: 1fr; } }
+    .factor-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
 
-    /* SHAP bars */
+    .factor-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-accent);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .hist-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .source-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .note-disclaimer {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ============================================
+       TWO-COLUMN SUBGRID (SHAP + TREND)
+    ============================================ */
+    .subgrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .subgrid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Bi-directional SHAP diverging bar chart */
+    .shap-axis-header {
+      display: grid;
+      grid-template-columns: minmax(110px, 1.15fr) 1fr 56px;
+      gap: 10px;
+      padding: 0 0 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .shap-axis-mid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+    }
+
     .shap-row {
-      display: grid; grid-template-columns: 1fr 100px 60px; align-items: center;
-      gap: 9px; padding: 6.5px 0; border-bottom: 1px dashed #eef2f7; font-size: 12px;
+      display: grid;
+      grid-template-columns: minmax(110px, 1.15fr) 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 12px;
     }
-    .shap-row:last-child { border-bottom: none; }
-    .shap-bar-wrap { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
-    .shap-bar { height: 100%; border-radius: 999px; }
-    .shap-pos { background: var(--positive); }
-    .shap-neg { background: var(--negative); }
-    .shap-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .shap-val.pos { color: var(--positive); }
+
+    .shap-row:last-child {
+      border-bottom: none;
+    }
+
+    .shap-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+      line-height: 1.3;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .shap-diverge {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      height: 16px;
+    }
+
+    .shap-diverge::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #CBD5E1;
+      transform: translateX(-0.5px);
+      z-index: 2;
+    }
+
+    .shap-half-neg {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      height: 10px;
+      padding-right: 1px;
+      background: #F8FAFC;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .shap-half-pos {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      height: 10px;
+      padding-left: 1px;
+      background: #F8FAFC;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .shap-bar {
+      height: 100%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .shap-bar.shap-pos {
+      background: var(--brand-accent);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .shap-bar.shap-neg {
+      background: var(--negative);
+      border-radius: 4px 0 0 4px;
+    }
+
+    .shap-val {
+      text-align: right;
+      font-weight: 700;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .shap-val.pos { color: var(--brand-accent); }
     .shap-val.neg { color: var(--negative); }
 
-    /* POI list */
-    .poi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+    /* Spatial POI Grid */
+    .poi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
     .poi-item {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 11px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
     }
-    .poi-item .k { font-size: 11px; color: var(--muted); }
-    .poi-item .v { font-size: 13px; font-weight: 700; margin-top: 2px; }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 9px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { font-weight: 700; color: var(--muted); background: var(--surface-soft); white-space: nowrap; }
+    .poi-item .k {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .poi-item .v {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    /* ============================================
+       MODERN DATA TABLES (Tremor style)
+    ============================================ */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #F9FAFB;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: #F8FAF9;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
     .src-badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
     }
-    .src-bds { background: #fee2e2; color: #991b1b; }
-    .src-fb { background: #dbeafe; color: #1e40af; }
 
+    .src-bds {
+      background: var(--negative-soft);
+      color: var(--negative-text);
+      border: 1px solid var(--negative-border);
+    }
+
+    .src-fb {
+      background: var(--info-soft);
+      color: var(--info);
+      border: 1px solid var(--info-border);
+    }
+
+    /* Similarity progress bar inside table */
+    .sim-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 108px;
+    }
+
+    .sim-bar-bg {
+      width: 52px;
+      height: 6px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sim-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand);
+    }
+
+    .sim-bar-fill.mid {
+      background: var(--brand-accent);
+    }
+
+    .sim-bar-fill.low {
+      background: var(--warning);
+    }
+
+    .sim-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* Facebook NLP parsed card */
     .parsed-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; margin-bottom: 14px; font-size: 12.5px;
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-left: 3px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow-xs);
     }
-    .parsed-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .parsed-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .parsed-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .ptag {
-      background: #fff; border: 1px solid #cbd5e1; padding: 3px 9px;
-      border-radius: 6px; font-size: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
+
+    /* Utility & States */
     .hidden { display: none !important; }
-    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
-    .error-msg {
-      margin-top: 12px; padding: 10px 12px; border-radius: 9px;
-      background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 13px;
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--muted);
     }
-    .note-disclaimer { margin-top: 10px; font-size: 11.5px; color: var(--muted); }
-    .source-box {
-      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-      background: #f8fafc; border: 1px solid var(--border); font-size: 11.5px; color: #475569;
+
+    .empty-state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      max-width: 480px;
+      margin: 6px auto 0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .error-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--negative-soft);
+      color: var(--negative-text);
+      border: 1px solid var(--negative-border);
+      font-size: 12.5px;
+      font-weight: 500;
     }
   </style>
 </head>
 <body>
-  <header>
+  <!-- Floating Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <!-- Sticky Topbar Header (64px) -->
+  <header class="topbar">
     <div class="container">
-      <div class="header-top">
+      <div class="topbar-inner">
         <div class="brand">
-          <div class="brand-badge">HN</div>
-          <div>
-            <h1>Hanoi Apartment AVM v3 — Cấp Mã Căn &amp; Rủi ro 3D</h1>
-            <p>Định giá AI theo mặt bằng tầng (phòng rác, thang máy, TTS/HTLS, chắn view 3D) &amp; Dự báo quỹ đạo sóng 2011 · 2022 · 2024</p>
+          <div class="brand-mark">HN</div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1>Hanoi Apartment AVM v3</h1>
+              <span class="version-tag">Cấp Mã Căn</span>
+            </div>
+            <p>Phân tích định giá vi mô mặt bằng tầng &amp; dự báo quỹ đạo chu kỳ 2011 · 2022 · 2024</p>
           </div>
         </div>
         <div class="metrics-pills" id="metrics-pills">
-          <div class="pill">Đang tải thông số mô hình...</div>
+          <div class="metric-pill">
+            <span class="pill-dot"></span>
+            Đang tải chỉ số mô hình...
+          </div>
         </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="grid">
-      <!-- LEFT: Input Panel -->
-      <section class="card">
-        <div class="tabs">
-          <button type="button" class="tab-btn active" id="tab-form" onclick="switchTab('form')">Chọn Mã Căn / Thông số</button>
-          <button type="button" class="tab-btn" id="tab-fb" onclick="switchTab('fb')">Dán tin Facebook</button>
-        </div>
+    <div class="workspace">
+      <!-- LEFT: Sticky Input Sidebar -->
+      <aside class="sidebar">
+        <section class="card sidebar-card">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-form" onclick="switchTab('form')">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              Chọn Mã Căn
+            </button>
+            <button type="button" class="tab-btn" id="tab-fb" onclick="switchTab('fb')">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Dán tin Facebook
+            </button>
+          </div>
 
-        <!-- Tab 1: Structured Form + Unit Axis Selector -->
-        <form id="valuation-form">
-          <div class="form-grid">
-            <div class="field full">
-              <label for="district">Quận / Huyện</label>
-              <select id="district"></select>
-            </div>
-            <div class="field full">
-              <label for="project_name">Dự án chung cư (★ = có mặt bằng mã trục căn chi tiết)</label>
-              <select id="project_name"></select>
-            </div>
-            <div class="field">
-              <label for="building">Tòa nhà</label>
-              <select id="building"></select>
-            </div>
-            <div class="field">
-              <label for="floor">Tầng</label>
-              <input id="floor" type="number" min="1" max="55" value="18" required />
-            </div>
-
-            <!-- Interactive Floor-Plan Axis Selector (for flagship buildings) -->
-            <div class="field full hidden" id="axis-picker-wrap">
-              <label>Chọn Mã Trục Căn trên mặt bằng điển hình</label>
-              <div class="axis-box">
-                <div class="axis-header">
-                  <span id="axis-layout-info">Layout...</span>
-                  <span id="axis-launch-info">Mở bán...</span>
+          <!-- Tab 1: Structured Form + Unit Axis Selector -->
+          <form id="valuation-form">
+            <!-- Section 1: Location & Project -->
+            <div class="form-section">
+              <div class="section-label">
+                <span>Vị trí &amp; Dự án</span>
+                <span style="font-weight:500; text-transform:none; letter-spacing:0; color:#2C5E3B;">★ Có sơ đồ trục căn</span>
+              </div>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="district">Quận / Huyện</label>
+                  <select id="district"></select>
                 </div>
-                <div class="axis-grid" id="axis-grid"></div>
-                <div class="axis-legend">
-                  <span>🟢 Trục VIP (giá mở bán cao)</span>
-                  <span>⚪ Tiêu chuẩn</span>
-                  <span>🔴 Gần phòng rác / chiết khấu</span>
+                <div class="field full">
+                  <label for="project_name">Dự án chung cư</label>
+                  <select id="project_name"></select>
+                </div>
+                <div class="field">
+                  <label for="building">Tòa nhà</label>
+                  <select id="building"></select>
+                </div>
+                <div class="field">
+                  <label for="floor">Tầng</label>
+                  <input id="floor" type="number" min="1" max="55" value="18" required />
                 </div>
               </div>
             </div>
 
-            <div class="field">
-              <label for="area_m2">Diện tích thông thủy (m²)</label>
-              <input id="area_m2" type="number" step="0.1" min="25" max="250" value="63.6" required />
-            </div>
-            <div class="field">
-              <label for="bedrooms">Số phòng ngủ</label>
-              <select id="bedrooms">
-                <option value="1">1 PN / Studio</option>
-                <option value="2" selected>2 PN</option>
-                <option value="3">3 PN</option>
-                <option value="4">4 PN</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="balcony_direction">Hướng ban công</label>
-              <select id="balcony_direction"></select>
-            </div>
-            <div class="field">
-              <label for="furniture">Nội thất</label>
-              <select id="furniture"></select>
-            </div>
-            <div class="field">
-              <label for="legal_status">Pháp lý</label>
-              <select id="legal_status"></select>
-            </div>
-            <div class="field">
-              <label for="payment_plan">Thanh toán (TTS / HTLS)</label>
-              <select id="payment_plan"></select>
-            </div>
-            <div class="field full">
-              <label for="view_type">Tầm nhìn (View)</label>
-              <select id="view_type"></select>
+            <!-- Section 2: Interactive Floor-Plan Axis Selector -->
+            <div class="form-section hidden" id="axis-picker-wrap">
+              <div class="section-label">
+                <span>Mã Trục Căn (Floorplan Grid)</span>
+              </div>
+              <div class="axis-box">
+                <div class="axis-header">
+                  <span class="axis-header-top" id="axis-layout-info">Layout...</span>
+                  <span class="axis-header-sub" id="axis-launch-info">Mở bán...</span>
+                </div>
+                <div class="axis-grid" id="axis-grid"></div>
+                <div class="axis-legend">
+                  <span class="legend-dot-item"><span class="axis-dot" style="background:#1B4332;"></span> VIP / Góc</span>
+                  <span class="legend-dot-item"><span class="axis-dot" style="background:#94A3B8;"></span> Tiêu chuẩn</span>
+                  <span class="legend-dot-item"><span class="axis-dot" style="background:#DC2626;"></span> Gần rác / CK</span>
+                </div>
+              </div>
             </div>
 
-            <!-- Micro-Layout Flags -->
-            <div class="field full">
-              <label>Đặc điểm vi mô &amp; rủi ro mặt bằng (tự động điền khi chọn mã căn)</label>
+            <!-- Section 3: Unit Specifications -->
+            <div class="form-section">
+              <div class="section-label"><span>Thông số căn hộ</span></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="area_m2">Diện tích thông thủy (m²)</label>
+                  <input id="area_m2" type="number" step="0.1" min="25" max="250" value="63.6" required />
+                </div>
+                <div class="field">
+                  <label for="bedrooms">Số phòng ngủ</label>
+                  <select id="bedrooms">
+                    <option value="1">1 PN / Studio</option>
+                    <option value="2" selected>2 PN</option>
+                    <option value="3">3 PN</option>
+                    <option value="4">4 PN</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="balcony_direction">Hướng ban công</label>
+                  <select id="balcony_direction"></select>
+                </div>
+                <div class="field">
+                  <label for="furniture">Nội thất</label>
+                  <select id="furniture"></select>
+                </div>
+                <div class="field">
+                  <label for="legal_status">Pháp lý</label>
+                  <select id="legal_status"></select>
+                </div>
+                <div class="field">
+                  <label for="payment_plan">Thanh toán (TTS / HTLS)</label>
+                  <select id="payment_plan"></select>
+                </div>
+                <div class="field full">
+                  <label for="view_type">Tầm nhìn (View)</label>
+                  <select id="view_type"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Micro-Layout Flags -->
+            <div class="form-section">
+              <div class="section-label"><span>Đặc điểm vi mô &amp; Rủi ro mặt bằng</span></div>
               <div class="flags-box">
                 <label class="checkbox-row"><input id="is_corner" type="checkbox" /> Căn góc 2 mặt thoáng</label>
                 <label class="checkbox-row"><input id="near_trash_room" type="checkbox" /> Sát / gần phòng rác</label>
                 <label class="checkbox-row"><input id="near_elevator" type="checkbox" /> Cạnh sảnh thang máy</label>
                 <label class="checkbox-row"><input id="corridor_facing" type="checkbox" /> Hành lang đâm cửa</label>
-                <label class="checkbox-row"><input id="is_irregular_layout" type="checkbox" /> Layout méo / không vuông</label>
-                <label class="checkbox-row"><input id="obstructed_inner_view" type="checkbox" /> View nội khu bị khuất</label>
-                <label class="checkbox-row" style="grid-column:1 / -1;"><input id="facing_active_construction" type="checkbox" /> Mặt quay công trường thi công 2027 (ồn/bụi)</label>
+                <label class="checkbox-row"><input id="is_irregular_layout" type="checkbox" /> Layout méo</label>
+                <label class="checkbox-row"><input id="obstructed_inner_view" type="checkbox" /> View nội khu khuất</label>
+                <label class="checkbox-row" style="grid-column: 1 / -1;"><input id="facing_active_construction" type="checkbox" /> Quay mặt công trường thi công 2027 (ồn/bụi)</label>
               </div>
             </div>
 
+            <!-- Section 5: Pricing & Horizon -->
+            <div class="form-section">
+              <div class="section-label"><span>Định vị giá &amp; Tầm nhìn dự báo</span></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="launch_price_m2">Giá mở bán CĐT (tr/m²)</label>
+                  <input id="launch_price_m2" type="number" step="0.5" min="10" max="200" placeholder="Tự động" />
+                </div>
+                <div class="field">
+                  <label for="asking_price">Giá chủ rao (tỷ, tùy chọn)</label>
+                  <input id="asking_price" type="number" step="0.05" min="0.5" max="60" placeholder="VD: 5.95" />
+                </div>
+                <div class="field full">
+                  <label for="horizon_years">Tầm nhìn dự báo quỹ đạo tương lai</label>
+                  <select id="horizon_years">
+                    <option value="3">3 năm (2026–2029)</option>
+                    <option value="5" selected>5 năm (2026–2031)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btn-submit-form">
+              <span class="btn-spinner"></span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              Định giá Cấp Mã Căn &amp; Dự báo
+            </button>
+          </form>
+
+          <!-- Tab 2: Raw Facebook Post Parser -->
+          <div id="fb-panel" class="hidden">
             <div class="field">
-              <label for="launch_price_m2">Giá mở bán CĐT (tr/m²)</label>
-              <input id="launch_price_m2" type="number" step="0.5" min="10" max="200" placeholder="Tự động" />
+              <label for="fb_text">Nội dung bài rao bán trên Facebook</label>
+              <textarea id="fb_text" placeholder="Ví dụ: Masteri Lakeside 3PN căn góc tòa U38A căn 3101, 82.1m2 thông thủy, ban công Đông Bắc, nguyên bản CĐT, HĐMB thanh toán sớm, giá 5.95 tỷ thu về"></textarea>
             </div>
-            <div class="field">
-              <label for="asking_price">Giá chủ rao (tỷ, tùy chọn)</label>
-              <input id="asking_price" type="number" step="0.05" min="0.5" max="60" placeholder="VD: 5.95" />
+            <div class="section-label" style="margin-top:12px; margin-bottom:6px;"><span>Bài mẫu thử nhanh</span></div>
+            <div class="sample-links">
+              <button type="button" class="chip-btn" onclick="fillSampleFb(0)">
+                <span>Mẫu 1: Lakeside 3101–L3 (TTS)</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <button type="button" class="chip-btn" onclick="fillSampleFb(1)">
+                <span>Mẫu 2: 87 Lĩnh Nam 1608–N01</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <button type="button" class="chip-btn" onclick="fillSampleFb(2)">
+                <span>Mẫu 3: Smart City (Trục 06 rác)</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
             </div>
-
-            <div class="field full">
-              <label for="horizon_years">Tầm nhìn dự báo quỹ đạo tương lai</label>
-              <select id="horizon_years">
-                <option value="3">3 năm (2026–2029)</option>
-                <option value="5" selected>5 năm (2026–2031)</option>
-              </select>
-            </div>
+            <button type="button" class="btn-primary" id="btn-submit-fb" onclick="submitFacebook()">
+              <span class="btn-spinner"></span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Phân tích tin &amp; Dự báo
+            </button>
           </div>
-          <button type="submit" class="btn-primary" id="btn-submit-form">Định giá Cấp Mã Căn &amp; Dự báo</button>
-        </form>
 
-        <!-- Tab 2: Raw Facebook Post Parser -->
-        <div id="fb-panel" class="hidden">
-          <div class="field">
-            <label for="fb_text">Dán nội dung bài rao bán chung cư trên Facebook</label>
-            <textarea id="fb_text" placeholder="Ví dụ: Masteri Lakeside 3PN căn góc tòa U38A căn 3101, 82.1m2 thông thủy, ban công Đông Bắc, nguyên bản CĐT, HĐMB thanh toán sớm, giá 5.95 tỷ thu về"></textarea>
-          </div>
-          <div class="sample-links">
-            <button type="button" class="chip-btn" onclick="fillSampleFb(0)">Mẫu 1: Lakeside 3101–L3 (TTS)</button>
-            <button type="button" class="chip-btn" onclick="fillSampleFb(1)">Mẫu 2: 87 Lĩnh Nam 1608–N01</button>
-            <button type="button" class="chip-btn" onclick="fillSampleFb(2)">Mẫu 3: Smart City (Trục 06 rác)</button>
-          </div>
-          <button type="button" class="btn-primary" id="btn-submit-fb" onclick="submitFacebook()">Phân tích tin &amp; Dự báo</button>
-        </div>
+          <div id="form-error" class="error-msg hidden"></div>
+        </section>
+      </aside>
 
-        <div id="form-error" class="error-msg hidden"></div>
-      </section>
-
-      <!-- RIGHT: Valuation + Micro-Layout + Trajectory Output -->
-      <section id="result-panel">
+      <!-- RIGHT: Main Analytics Panel -->
+      <section class="main-panel" id="result-panel">
         <div class="card empty-state" id="empty-state">
+          <div class="empty-state-icon">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          </div>
           <h3>Sẵn sàng định giá cấp Mã Căn &amp; dự báo quỹ đạo giá</h3>
-          <p style="margin-top:6px;">Chọn Dự án → Tòa → Mã trục căn trên mặt bằng điển hình để xem tác động thực tế của vị trí phòng rác, thang máy, giá mở bán CĐT và quỹ đạo 3–5 năm theo sóng 2011 · 2022 · 2024.</p>
+          <p>Chọn Dự án → Tòa → Mã trục căn trên sơ đồ mặt bằng để xem phân tích vị trí phòng rác, thang máy, giá mở bán CĐT và quỹ đạo 3–5 năm theo sóng 2011 · 2022 · 2024.</p>
         </div>
 
-        <div id="result-content" class="hidden">
+        <div id="result-content" class="hidden" style="display:flex; flex-direction:column; gap:16px; min-width:0;">
           <!-- Parsed FB summary -->
           <div id="fb-parsed-card" class="parsed-box hidden">
-            <strong>Kết quả bóc tách NLP từ bài đăng Facebook:</strong>
+            <div class="parsed-title">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Kết quả bóc tách NLP từ bài đăng Facebook
+            </div>
             <div class="parsed-tags" id="fb-parsed-tags"></div>
           </div>
 
-          <!-- Hero valuation card -->
-          <div class="card">
-            <div class="hero-val">
-              <div>
-                <div class="subtitle" id="res-header-meta"></div>
+          <!-- Hero Valuation Card -->
+          <div class="card hero-card">
+            <div class="hero-meta-bar" id="res-header-meta"></div>
+
+            <div class="hero-top">
+              <div class="hero-price-block">
+                <div class="hero-kicker">Giá trị thị trường ước tính (AVM)</div>
                 <div class="price-main" id="res-total-price">-- tỷ</div>
-                <div class="price-sub" id="res-unit-price">-- triệu / m²</div>
+                <div class="price-sub-row">
+                  <span class="price-sub" id="res-unit-price">-- triệu / m²</span>
+                </div>
               </div>
-              <div class="conf-badge">
-                <div class="val" id="res-conf">--%</div>
-                <div class="lbl">Độ tin cậy AVM</div>
+
+              <!-- Compact Radial Gauge for AVM Confidence -->
+              <div class="conf-gauge-wrap" id="conf-gauge-wrap">
+                <div class="radial-gauge">
+                  <svg viewBox="0 0 60 60" aria-hidden="true">
+                    <circle class="radial-gauge-bg" cx="30" cy="30" r="24"></circle>
+                    <circle class="radial-gauge-progress" id="res-conf-ring" cx="30" cy="30" r="24" stroke-dasharray="150.796" stroke-dashoffset="150.796"></circle>
+                  </svg>
+                  <div class="radial-gauge-value" id="res-conf">--%</div>
+                </div>
+                <div class="conf-meta">
+                  <span class="conf-meta-title">Độ tin cậy AVM</span>
+                  <span class="conf-meta-sub" id="res-conf-status">Đang đánh giá</span>
+                </div>
               </div>
             </div>
 
+            <!-- Modern Range Bar with Estimate & Asking Price markers -->
             <div class="range-box">
               <div class="range-labels">
-                <span id="res-range-low">Thấp: --</span>
-                <span id="res-range-mid"><strong>Giá trị ước tính hiện tại</strong></span>
-                <span id="res-range-high">Cao: --</span>
+                <span class="range-label-low" id="res-range-low">Thấp: --</span>
+                <span class="range-label-mid" id="res-range-mid">Ước tính hiện tại</span>
+                <span class="range-label-high" id="res-range-high">Cao: --</span>
               </div>
-              <div class="range-track">
-                <div class="range-dot" id="res-range-dot" style="left: 50%;"></div>
+              <div class="range-track-container">
+                <div class="range-track">
+                  <div class="range-fill"></div>
+                  <div class="range-dot" id="res-range-dot" style="left: 50%;" title="Giá trị ước tính AVM"></div>
+                  <div class="range-ask-marker hidden" id="res-ask-marker" style="left: 50%;">
+                    <span class="range-ask-tag" id="res-ask-tag">Giá rao</span>
+                    <div class="range-ask-pin"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="range-legend">
+                <span class="range-legend-item"><span class="dot-swatch"></span> Giá định giá AVM</span>
+                <span class="range-legend-item hidden" id="range-ask-legend"><span class="diamond-swatch" id="range-ask-swatch"></span> Giá chủ rao</span>
               </div>
             </div>
 
             <div id="verdict-banner" class="verdict-banner hidden"></div>
           </div>
 
-          <!-- NEW: Micro-Layout & Developer Launch Price Positioning -->
+          <!-- Micro-Layout & Developer Launch Price Positioning -->
           <div class="card" id="micro-card">
-            <div class="card-title">
-              <span>Phân tích Vi mô Mặt bằng &amp; Định vị theo Giá Mở Bán CĐT</span>
-              <span class="subtitle" id="micro-layout-badge"></span>
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title">Phân tích Vi mô Mặt bằng &amp; Định vị Giá Mở Bán CĐT</h2>
+                </div>
+              </div>
+              <span class="meta-chip" id="micro-layout-badge"></span>
             </div>
-            <div class="micro-kpis" id="micro-kpis"></div>
-            <div id="micro-axis-note" class="subtitle" style="margin-bottom:8px;"></div>
-            <div class="badge-list" id="micro-badges"></div>
+            <div class="kpi-grid" id="micro-kpis"></div>
+            <div id="micro-axis-note" class="axis-note-bar hidden"></div>
+            <div class="insight-list" id="micro-badges"></div>
           </div>
 
-          <!-- Future Price Trajectory Forecasting (2011, 2022, 2024 Waves) -->
+          <!-- Future Price Trajectory Forecasting -->
           <div class="card" id="forecast-card">
-            <div class="card-title">
-              <span>Dự báo Quỹ đạo Giá Tương lai (Mô phỏng Sóng 2011 · 2022 · 2024)</span>
-              <span class="subtitle" id="fc-horizon-label">Giai đoạn 2026–2031</span>
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title">Dự báo Quỹ đạo Giá Tương lai (Sóng 2011 · 2022 · 2024)</h2>
+                </div>
+              </div>
+              <span class="meta-chip tabular-nums" id="fc-horizon-label">Giai đoạn 2026–2031</span>
             </div>
 
-            <div id="investor-rating-banner" class="verdict-banner balanced" style="margin-top:0;"></div>
-            <div class="investor-kpis" id="investor-kpis"></div>
+            <div id="investor-rating-banner" class="verdict-banner balanced" style="margin-top:0; margin-bottom:14px;"></div>
+            <div class="kpi-grid" id="investor-kpis"></div>
 
             <div class="legend-row" id="fc-legend"></div>
-            <div id="fc-chart"></div>
+            <div class="chart-shell">
+              <div id="fc-chart"></div>
+            </div>
             <div class="scenario-cards" id="scenario-cards"></div>
 
             <div class="sc-detail-box">
@@ -528,11 +2291,11 @@
                   <thead>
                     <tr>
                       <th>Năm</th>
-                      <th>Giá dự kiến / m²</th>
-                      <th>Tổng giá trị</th>
-                      <th>Tăng / Giảm năm</th>
-                      <th>Lãi vốn tích lũy</th>
-                      <th>Tổng lợi suất (+ Cho thuê)</th>
+                      <th class="num">Giá dự kiến / m²</th>
+                      <th class="num">Tổng giá trị</th>
+                      <th class="num">Tăng / Giảm năm</th>
+                      <th class="num">Lãi vốn tích lũy</th>
+                      <th class="num">Tổng lợi suất (+ Thuê)</th>
                     </tr>
                   </thead>
                   <tbody id="sc-detail-tbody"></tbody>
@@ -542,12 +2305,14 @@
 
             <ul class="factor-list" id="fc-factors"></ul>
 
-            <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
-              <div class="card-title" style="font-size:14px; margin-bottom:6px;">
-                <span>Tham chiếu lịch sử: Chỉ số giá chung cư Hà Nội 2009–2026 (Q1/2009 = 100)</span>
-                <span class="subtitle">Savills SPPI &amp; CBRE / One Mount</span>
+            <div class="hist-section">
+              <div class="card-header" style="margin-bottom:10px;">
+                <div class="card-title" style="font-size:13.5px;">Tham chiếu lịch sử: Chỉ số giá chung cư Hà Nội 2009–2026 (Q1/2009 = 100)</div>
+                <span class="meta-chip">Savills SPPI &amp; CBRE / One Mount</span>
               </div>
-              <div id="hist-cycle-chart"></div>
+              <div class="chart-shell">
+                <div id="hist-cycle-chart"></div>
+              </div>
               <div id="hist-sources" class="source-box"></div>
             </div>
 
@@ -558,29 +2323,61 @@
 
           <!-- SHAP + Trend & POIs -->
           <div class="subgrid">
-            <div class="card" style="margin-top:0;">
-              <div class="card-title">
-                <span>Yếu tố ảnh hưởng giá hiện tại (SHAP)</span>
-                <span class="subtitle">triệu / m²</span>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <div class="card-icon">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                  </div>
+                  <div>
+                    <h2 class="card-title">Yếu tố ảnh hưởng giá (SHAP)</h2>
+                  </div>
+                </div>
+                <span class="meta-chip tabular-nums">triệu / m²</span>
+              </div>
+              <div class="shap-axis-header">
+                <span>Yếu tố</span>
+                <div class="shap-axis-mid">
+                  <span style="color:#DC2626;">Trừ giá</span>
+                  <span>0</span>
+                  <span style="color:#2C5E3B;">Cộng giá</span>
+                </div>
+                <span style="text-align:right;">Tác động</span>
               </div>
               <div id="shap-list"></div>
             </div>
 
-            <div class="card" style="margin-top:0;">
-              <div class="card-title">
-                <span>Xu hướng giá 12 tháng gần nhất</span>
-                <span class="subtitle">Trung vị tr/m²</span>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <div class="card-icon">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <h2 class="card-title">Xu hướng 12 tháng &amp; Vị trí POI</h2>
+                  </div>
+                </div>
+                <span class="meta-chip tabular-nums">Trung vị tr/m²</span>
               </div>
-              <div id="trend-chart"></div>
+              <div class="chart-shell" style="padding:10px 8px 6px;">
+                <div id="trend-chart"></div>
+              </div>
               <div class="poi-grid" id="poi-grid"></div>
             </div>
           </div>
 
           <!-- Comps Table -->
           <div class="card">
-            <div class="card-title">
-              <span>Căn hộ tham chiếu tương đồng (Comparable Sales)</span>
-              <span class="subtitle">Nguồn: Batdongsan.com.vn &amp; Facebook</span>
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title">Căn hộ tham chiếu tương đồng (Comparable Sales)</h2>
+                </div>
+              </div>
+              <span class="meta-chip">Batdongsan.com.vn &amp; Facebook</span>
             </div>
             <div class="table-wrap">
               <table>
@@ -591,9 +2388,9 @@
                     <th>Tòa / Tầng</th>
                     <th>DT / PN</th>
                     <th>Hướng / Nội thất</th>
-                    <th>Giá / m²</th>
-                    <th>Tổng giá</th>
-                    <th>Tương đồng</th>
+                    <th class="num">Giá / m²</th>
+                    <th class="num">Tổng giá</th>
+                    <th class="num">Tương đồng</th>
                   </tr>
                 </thead>
                 <tbody id="comps-tbody"></tbody>
@@ -617,6 +2414,43 @@
       "Chính chủ bán căn hộ 1608 tòa N01 New Horizon City 87 Lĩnh Nam, DT 71.9m2, 2PN 2WC, ban công Đông Nam, full nội thất, đã có sổ hồng lâu dài, giá 5.65 tỷ.",
       "Bán cắt lỗ căn số 06 tòa S2.05 Vinhomes Smart City, 54.5m2 2PN 1VS, tầng 12, gần phòng rác nhưng giá cực mềm, BC Đông Nam, đầy đủ nội thất, SĐCC, giá 4.05 tỷ."
     ];
+
+    /* Lucide vector icons (inline for instant sharp rendering) */
+    const ICONS = {
+      star: `<svg class="icon icon-xs" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      elevator: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>`,
+      trash: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+      blocked: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
+      check: `<svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+      alert: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+      info: `<svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+      pin: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      trees: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16v0H5v0h0a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></svg>`,
+      building: `<svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>`,
+      sparkles: `<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`
+    };
+
+    /* Tooltip helpers for interactive SVG charts */
+    const tooltipEl = document.getElementById("chart-tooltip");
+    function showChartTooltip(ev, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.style.left = `${ev.clientX}px`;
+      tooltipEl.style.top = `${ev.clientY}px`;
+      tooltipEl.classList.add("visible");
+    }
+    function hideChartTooltip() {
+      tooltipEl.classList.remove("visible");
+    }
+    function bindChartTooltips(containerId) {
+      const root = document.getElementById(containerId);
+      if (!root) return;
+      root.querySelectorAll("[data-tooltip]").forEach(el => {
+        el.style.cursor = "pointer";
+        el.addEventListener("mouseenter", e => showChartTooltip(e, el.getAttribute("data-tooltip")));
+        el.addEventListener("mousemove", e => showChartTooltip(e, el.getAttribute("data-tooltip")));
+        el.addEventListener("mouseleave", hideChartTooltip);
+      });
+    }
 
     function switchTab(tab) {
       document.getElementById("tab-form").classList.toggle("active", tab === "form");
@@ -664,7 +2498,7 @@
         if (inv.has_unit_inventory && inv.axes && inv.axes.length > 0) {
           wrap.classList.remove("hidden");
           document.getElementById("axis-layout-info").innerHTML =
-            `<strong>${inv.layout_shape}</strong> • ${inv.units_per_floor} căn/sàn • ${inv.elevators_count} thang (${inv.basement_levels} hầm)`;
+            `${inv.layout_shape} · ${inv.units_per_floor} căn/sàn · ${inv.elevators_count} thang (${inv.basement_levels} hầm)`;
           document.getElementById("axis-launch-info").textContent =
             `Mở bán ${inv.launch_date} (${inv.launch_price_min_m2}–${inv.launch_price_max_m2} tr/m²)`;
 
@@ -681,9 +2515,30 @@
 
     function renderAxisChips(axes) {
       document.getElementById("axis-grid").innerHTML = axes.map(a => {
-        const icon = a.near_trash_room ? " 🗑" : (a.obstructed_inner_view ? " 🚧" : (a.near_elevator ? " 🛗" : (a.is_corner ? " ★" : "")));
-        const cls = a.axis_code === selectedAxisCode ? "selected" : (a.quality_tier === "vip" ? "vip" : (a.quality_tier === "discount" ? "discount" : ""));
-        return `<button type="button" class="axis-chip ${cls}" title="${a.unit_type} · ${a.area_m2}m² · BC ${a.balcony_direction} · Mở bán ${a.launch_price_m2} tr/m² · ${a.notes}" onclick="applyAxisSelection('${a.axis_code}', true)">Căn ${a.axis_code}${icon}</button>`;
+        const iconSvg = a.near_trash_room
+          ? ICONS.trash
+          : (a.obstructed_inner_view
+            ? ICONS.blocked
+            : (a.near_elevator
+              ? ICONS.elevator
+              : (a.is_corner ? ICONS.star : "")));
+        const cls = a.axis_code === selectedAxisCode
+          ? "selected"
+          : (a.quality_tier === "vip" ? "vip" : (a.quality_tier === "discount" ? "discount" : ""));
+        return `
+          <button type="button" class="axis-chip ${cls}"
+            title="${a.unit_type} · ${a.area_m2}m² · BC ${a.balcony_direction} · Mở bán ${a.launch_price_m2} tr/m² · ${a.notes}"
+            onclick="applyAxisSelection('${a.axis_code}', true)">
+            <div class="axis-chip-top">
+              <span>${a.axis_code}</span>
+              <span class="axis-dot"></span>
+            </div>
+            <div class="axis-chip-meta">
+              <span>${a.area_m2}m²</span>
+              ${iconSvg}
+            </div>
+          </button>
+        `;
       }).join("");
     }
 
@@ -779,14 +2634,27 @@
           const m = metRes.hybrid_avm_metrics;
           const d = metRes.dataset;
           document.getElementById("metrics-pills").innerHTML = `
-            <div class="pill">Dữ liệu sạch: <strong>${d.total_clean_listings.toLocaleString()}</strong> tin (${d.projects_count} dự án)</div>
-            <div class="pill">MdAPE: <strong>${m.mdape_pct}%</strong></div>
-            <div class="pill">Sai số ≤10%: <strong>${m.ppe10_pct}%</strong></div>
-            <div class="pill">R²: <strong>${m.r2}</strong></div>
+            <div class="metric-pill" tabindex="0">
+              <span class="pill-dot"></span>
+              <strong>${d.total_clean_listings.toLocaleString()}</strong> tin
+              <span class="pill-tooltip">Tổng số tin rao sạch sau khử trùng lặp trên ${d.projects_count} dự án chung cư Hà Nội (Batdongsan &amp; Facebook).</span>
+            </div>
+            <div class="metric-pill" tabindex="0">
+              MdAPE: <strong>${m.mdape_pct}%</strong>
+              <span class="pill-tooltip">Median Absolute Percentage Error — sai số tuyệt đối trung vị giữa giá dự đoán AVM và giá thực tế. Càng thấp càng chính xác.</span>
+            </div>
+            <div class="metric-pill" tabindex="0">
+              Sai số ≤10%: <strong>${m.ppe10_pct}%</strong>
+              <span class="pill-tooltip">Tỷ lệ phần trăm căn hộ được mô hình định giá với độ lệch không vượt quá ±10% so với giá thị trường kiểm thử.</span>
+            </div>
+            <div class="metric-pill" tabindex="0">
+              R²: <strong>${m.r2}</strong>
+              <span class="pill-tooltip">Hệ số xác định mô hình (tối đa 1.0). Phản ánh mức độ giải thích biến động giá chung cư Hà Nội từ các đặc trưng vị trí &amp; mặt bằng.</span>
+            </div>
           `;
         })
         .catch(() => {
-          document.getElementById("metrics-pills").innerHTML = `<div class="pill">Hanoi AVM v3</div>`;
+          document.getElementById("metrics-pills").innerHTML = `<div class="metric-pill">Hanoi AVM v3</div>`;
         });
 
       await submitForm();
@@ -794,7 +2662,7 @@
 
     function renderMicroCard(micro) {
       document.getElementById("micro-layout-badge").textContent =
-        `${micro.layout_shape} • ${micro.units_per_floor} căn/sàn • ${micro.passenger_elevators || micro.elevators_count} thang khách • ${micro.basement_levels} hầm`;
+        `${micro.layout_shape} · ${micro.units_per_floor} căn/sàn · ${micro.passenger_elevators || micro.elevators_count} thang · ${micro.basement_levels} hầm`;
 
       const uqiSign = micro.unit_quality_pct_diff >= 0 ? "+" : "";
       const uqiCls = micro.unit_quality_pct_diff >= 2 ? "pos" : (micro.unit_quality_pct_diff <= -2 ? "neg" : "");
@@ -805,41 +2673,57 @@
 
       document.getElementById("micro-kpis").innerHTML = `
         <div class="kpi-box">
-          <div class="k">Định vị Đẹp/Xấu trong tòa</div>
-          <div class="v ${uqiCls}">${uqiSign}${micro.unit_quality_pct_diff}% vs TB tòa</div>
-          <div class="k">Hạng mặt sàn: <strong>${rankTxt}</strong></div>
+          <div class="k-title">Định vị Đẹp / Xấu trong tòa</div>
+          <div class="v ${uqiCls}">${uqiSign}${micro.unit_quality_pct_diff}%</div>
+          <div class="k-sub">So với TB tòa · Hạng: <strong>${rankTxt}</strong></div>
         </div>
         <div class="kpi-box">
-          <div class="k">Ngày &amp; Giá mở bán CĐT</div>
+          <div class="k-title">Giá mở bán CĐT</div>
           <div class="v">${micro.launch_price_m2} tr/m²</div>
-          <div class="k">Đợt ${micro.launch_date} (~${micro.launch_total_billion} tỷ)</div>
+          <div class="k-sub">Đợt ${micro.launch_date} · ~${micro.launch_total_billion} tỷ</div>
         </div>
         <div class="kpi-box">
-          <div class="k">Biến động vs Giá gốc CĐT</div>
+          <div class="k-title">Biến động vs Giá gốc CĐT</div>
           <div class="v ${gainCls}">${gainSign}${micro.gain_since_launch_pct}%</div>
-          <div class="k">PTTT: <strong>${micro.payment_plan || "Tiêu chuẩn"}</strong></div>
+          <div class="k-sub">PTTT: <strong>${micro.payment_plan || "Tiêu chuẩn"}</strong></div>
         </div>
         <div class="kpi-box">
-          <div class="k">Thang máy · Hầm · Phí QL</div>
+          <div class="k-title">Thang máy · Hầm · Phí QL</div>
           <div class="v">${micro.units_per_passenger_elevator || micro.units_per_elevator} căn/thang</div>
-          <div class="k">${micro.basement_levels} hầm · Xe nổi ~${Math.round(micro.walk_distance_to_parking_garage_m || 0)}m · Phí ${feeK}</div>
+          <div class="k-sub">${micro.basement_levels} hầm · Xe nổi ~${Math.round(micro.walk_distance_to_parking_garage_m || 0)}m · Phí ${feeK}</div>
         </div>
       `;
 
-      document.getElementById("micro-axis-note").textContent =
-        micro.axis_notes ? `Ghi chú mặt bằng trục ${micro.axis_code}: ${micro.axis_notes}` : "";
+      const noteEl = document.getElementById("micro-axis-note");
+      if (micro.axis_notes) {
+        noteEl.classList.remove("hidden");
+        noteEl.innerHTML = `${ICONS.info}<span><strong>Ghi chú trục ${micro.axis_code}:</strong> ${micro.axis_notes}</span>`;
+      } else {
+        noteEl.classList.add("hidden");
+      }
 
-      const badges = [
-        ...(micro.highlights || []).map(h => `<span class="m-badge good">✓ ${h}</span>`),
-        ...(micro.warnings || []).map(w => `<span class="m-badge warn">⚠ ${w}</span>`),
+      const items = [
+        ...(micro.highlights || []).map(h => `
+          <div class="insight-item good">
+            <span class="insight-icon">${ICONS.check}</span>
+            <span>${h}</span>
+          </div>
+        `),
+        ...(micro.warnings || []).map(w => `
+          <div class="insight-item warn">
+            <span class="insight-icon">${ICONS.alert}</span>
+            <span>${w}</span>
+          </div>
+        `),
       ];
-      document.getElementById("micro-badges").innerHTML =
-        badges.length ? badges.join("") : `<span class="m-badge good">✓ Không phát hiện lỗi vị trí phòng rác / thang máy / chắn view</span>`;
+      document.getElementById("micro-badges").innerHTML = items.length
+        ? items.join("")
+        : `<div class="insight-item good"><span class="insight-icon">${ICONS.check}</span><span>Không phát hiện lỗi vị trí phòng rác, thang máy hoặc chắn view.</span></div>`;
     }
 
     function renderForecastChart(fc) {
       const keys = ["wave_2024", "base", "wave_2022", "wave_2011"];
-      const w = 680, h = 230, padL = 52, padR = 64, padT = 22, padB = 34;
+      const w = 720, h = 250, padL = 54, padR = 72, padT = 20, padB = 34;
       const allPts = keys.flatMap(k => fc.scenarios[k].points);
       const minV = Math.min(...allPts.map(p => p.total_billion)) * 0.93;
       const maxV = Math.max(...allPts.map(p => p.total_billion)) * 1.05;
@@ -849,18 +2733,18 @@
       const yOf = v => h - padB - ((v - minV) / Math.max(maxV - minV, 0.1)) * (h - padT - padB);
 
       let gridHtml = "";
-      for (let g = 0; g <= 3; g++) {
-        const val = minV + (g / 3) * (maxV - minV);
+      for (let g = 0; g <= 4; g++) {
+        const val = minV + (g / 4) * (maxV - minV);
         const y = yOf(val);
         gridHtml += `
-          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" font-size="11" fill="#64748b" text-anchor="end">${val.toFixed(1)} tỷ</text>
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E5E7EB" stroke-dasharray="3,4" stroke-width="1" />
+          <text x="${padL - 9}" y="${(y + 4).toFixed(1)}" font-size="11" fill="#64748B" text-anchor="end" style="font-variant-numeric:tabular-nums;">${val.toFixed(1)} tỷ</text>
         `;
       }
 
       const years = fc.scenarios.base.points.map(p => p.year);
       const xAxisHtml = years.map((yr, i) => `
-        <text x="${xOf(i).toFixed(1)}" y="${h - 10}" font-size="11.5" fill="#475569" font-weight="${i === 0 ? "700" : "500"}" text-anchor="middle">${yr}</text>
+        <text x="${xOf(i).toFixed(1)}" y="${h - 10}" font-size="11.5" fill="${i === 0 ? "#0F172A" : "#64748B"}" font-weight="${i === 0 ? "700" : "500"}" text-anchor="middle" style="font-variant-numeric:tabular-nums;">${yr}</text>
       `).join("");
 
       const upPts = fc.scenarios.wave_2024.points.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.total_billion).toFixed(1)}`);
@@ -870,28 +2754,44 @@
       });
       const conePath = `M ${upPts.join(" L ")} L ${dnPts.join(" L ")} Z`;
 
+      // Compute non-overlapping label Y positions on the right
+      const labelItems = keys.map(k => {
+        const sc = fc.scenarios[k];
+        const last = sc.points[sc.points.length - 1];
+        return { k, color: sc.color, val: last.total_billion, y: yOf(last.total_billion) + 4 };
+      }).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labelItems.length; i++) {
+        if (labelItems[i].y - labelItems[i - 1].y < 14) {
+          labelItems[i].y = labelItems[i - 1].y + 14;
+        }
+      }
+      const labelYMap = Object.fromEntries(labelItems.map(it => [it.k, it.y]));
+
       const linesHtml = keys.map(k => {
         const sc = fc.scenarios[k];
         const isActive = k === activeScenarioKey;
         const d = sc.points.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(p.total_billion).toFixed(1)}`).join(" ");
         const last = sc.points[sc.points.length - 1];
-        const dash = k === "wave_2011" ? "5,4" : (k === "wave_2022" ? "8,3" : "none");
-        const dots = sc.points.map((p, i) => `
-          <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.total_billion).toFixed(1)}" r="${isActive ? 4.2 : 3}" fill="${sc.color}" stroke="#fff" stroke-width="1.5">
-            <title>${sc.short_name} (${p.year}): ${p.total_billion} tỷ (${p.price_m2} tr/m², YoY ${p.yoy_pct >= 0 ? "+" : ""}${p.yoy_pct}%)</title>
-          </circle>
-        `).join("");
+        const dash = k === "wave_2011" ? "5,4" : (k === "wave_2022" ? "7,3" : "none");
+        const dots = sc.points.map((p, i) => {
+          const yoyTxt = p.offset_years === 0 ? "Hiện tại" : `${p.yoy_pct >= 0 ? "+" : ""}${p.yoy_pct}% YoY`;
+          const tt = `<div class='tt-head'>${sc.short_name} · ${p.year}</div><div><b>${p.total_billion} tỷ</b> (${p.price_m2} tr/m²)</div><div style='color:#94A3B8;'>${yoyTxt}</div>`.replace(/"/g, "&quot;");
+          return `
+            <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.total_billion).toFixed(1)}" r="${isActive ? 4.5 : 3}" fill="${isActive ? sc.color : "#FFFFFF"}" stroke="${sc.color}" stroke-width="${isActive ? 2 : 1.8}" data-tooltip="${tt}" />
+            <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.total_billion).toFixed(1)}" r="10" fill="transparent" data-tooltip="${tt}" />
+          `;
+        }).join("");
         return `
-          <path d="${d}" fill="none" stroke="${sc.color}" stroke-width="${isActive ? 3.2 : 2}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${isActive ? 1 : 0.78}" />
+          <path d="${d}" fill="none" stroke="${sc.color}" stroke-width="${isActive ? 3 : 1.75}" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round" opacity="${isActive ? 1 : 0.65}" />
           ${dots}
-          <text x="${(w - padR + 7).toFixed(1)}" y="${(yOf(last.total_billion) + 4).toFixed(1)}" font-size="11" font-weight="700" fill="${sc.color}">${last.total_billion} tỷ</text>
+          <text x="${(w - padR + 9).toFixed(1)}" y="${labelYMap[k].toFixed(1)}" font-size="11" font-weight="${isActive ? "800" : "600"}" fill="${sc.color}" opacity="${isActive ? 1 : 0.85}" style="font-variant-numeric:tabular-nums;">${last.total_billion} tỷ</text>
         `;
       }).join("");
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; max-height:245px; display:block;">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; max-height:260px; display:block;">
           ${gridHtml}
-          <path d="${conePath}" fill="#0f766e" opacity="0.07" />
+          <path d="${conePath}" fill="#1B4332" opacity="0.045" />
           ${linesHtml}
           ${xAxisHtml}
         </svg>
@@ -899,42 +2799,49 @@
     }
 
     function renderHistoricalCycleSvg(cycles) {
-      const w = 680, h = 132, padL = 38, padR = 28, padT = 22, padB = 26;
+      const w = 720, h = 148, padL = 40, padR = 34, padT = 26, padB = 26;
       const vals = cycles.map(c => c.index);
-      const minV = 80, maxV = Math.max(...vals) * 1.10;
+      const minV = 80, maxV = Math.max(...vals) * 1.12;
       const xOf = i => padL + (i / (cycles.length - 1)) * (w - padL - padR);
       const yOf = v => h - padB - ((v - minV) / (maxV - minV)) * (h - padT - padB);
+
+      let gridHtml = "";
+      for (let g = 0; g <= 2; g++) {
+        const val = minV + (g / 2) * (maxV - minV);
+        const y = yOf(val);
+        gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E5E7EB" stroke-dasharray="3,4" stroke-width="1" />`;
+      }
 
       const line = cycles.map((c, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(c.index).toFixed(1)}`).join(" ");
       const area = `${line} L${xOf(cycles.length - 1).toFixed(1)},${h - padB} L${padL},${h - padB} Z`;
 
-      const highlights = { 2009: "#64748b", 2011: "#dc2626", 2022: "#0284c7", 2024: "#059669", 2026: "#0f766e" };
+      const highlights = { 2009: "#64748B", 2011: "#DC2626", 2022: "#D97706", 2024: "#2C5E3B", 2026: "#1B4332" };
       const markers = cycles.map((c, i) => {
         const col = highlights[c.year];
         const x = xOf(i), y = yOf(c.index);
+        const tt = `<div class='tt-head'>Năm ${c.year} · Chỉ số ${c.index}</div><div>${c.phase}</div><div style='color:#94A3B8;'>${c.source}</div>`.replace(/"/g, "&quot;");
         if (!col) {
-          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#94a3b8"><title>${c.year}: ${c.index} (${c.phase} — ${c.source})</title></circle>`;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#94A3B8" stroke="#fff" stroke-width="1" data-tooltip="${tt}" />`;
         }
         const lbl = c.year === 2009 ? "2009=100" : (c.year === 2026 ? "Q3/2026" : "Sóng " + c.year);
         return `
-          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5">
-            <title>${c.year}: Chỉ số ${c.index} — ${c.phase} (${c.source})</title>
-          </circle>
-          <text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" font-size="10.5" font-weight="700" fill="${col}" text-anchor="middle">${lbl}</text>
-          <text x="${x.toFixed(1)}" y="${h - 7}" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">${c.year}</text>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.8" data-tooltip="${tt}" />
+          <text x="${x.toFixed(1)}" y="${(y - 10).toFixed(1)}" font-size="10.5" font-weight="700" fill="${col}" text-anchor="middle">${lbl}</text>
+          <text x="${x.toFixed(1)}" y="${h - 7}" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle" style="font-variant-numeric:tabular-nums;">${c.year}</text>
         `;
       }).join("");
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; max-height:136px; display:block;">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; max-height:152px; display:block;">
           <defs>
             <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.20"/>
-              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02"/>
+              <stop offset="0%" stop-color="#1B4332" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#1B4332" stop-opacity="0.01"/>
             </linearGradient>
           </defs>
+          ${gridHtml}
           <path d="${area}" fill="url(#hg)" />
-          <path d="${line}" fill="none" stroke="#334155" stroke-width="2" />
+          <path d="${line}" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" />
           ${markers}
         </svg>
       `;
@@ -954,44 +2861,48 @@
       const prof = fc.structural_profile;
 
       document.getElementById("fc-horizon-label").textContent =
-        `Giai đoạn ${fc.base_year}–${fc.base_year + fc.horizon_years} • Giá vốn: ${fc.entry_price_billion} tỷ`;
+        `${fc.base_year}–${fc.base_year + fc.horizon_years} · Giá vốn ${fc.entry_price_billion} tỷ`;
 
       const rb = document.getElementById("investor-rating-banner");
       rb.className = `verdict-banner ${fc.investor_badge}`;
       rb.innerHTML = `
-        <span>Nhận định đầu tư: <strong>${fc.investor_rating}</strong></span>
-        <span>Alpha dự án: ${prof.alpha_pct >= 0 ? "+" : ""}${prof.alpha_pct}%/năm • Hệ số rủi ro giảm: ${prof.downside_mult}x</span>
+        <div class="verdict-banner-left">
+          ${fc.investor_badge === "cautious" ? ICONS.alert : ICONS.sparkles}
+          <span>Nhận định đầu tư: <strong>${fc.investor_rating}</strong></span>
+        </div>
+        <span class="verdict-banner-right">Alpha ${prof.alpha_pct >= 0 ? "+" : ""}${prof.alpha_pct}%/năm · Rủi ro ${prof.downside_mult}x</span>
       `;
 
       document.getElementById("investor-kpis").innerHTML = `
         <div class="kpi-box">
-          <div class="k">Kịch bản Cơ sở (${baseM.end_year})</div>
+          <div class="k-title">Kịch bản Cơ sở (${baseM.end_year})</div>
           <div class="v pos">${baseM.end_total_billion} tỷ</div>
-          <div class="k">${baseM.end_price_m2} tr/m² (CAGR +${baseM.cagr_capital_pct}%/năm)</div>
+          <div class="k-sub">${baseM.end_price_m2} tr/m² (CAGR +${baseM.cagr_capital_pct}%)</div>
         </div>
         <div class="kpi-box">
-          <div class="k">Tổng lợi suất (+ Cho thuê)</div>
+          <div class="k-title">Tổng lợi suất (+ Cho thuê)</div>
           <div class="v pos">+${baseM.cagr_total_return_pct}% / năm</div>
-          <div class="k">Tiền thuê tích lũy ~${baseM.cum_rent_billion} tỷ</div>
+          <div class="k-sub">Tiền thuê tích lũy ~${baseM.cum_rent_billion} tỷ</div>
         </div>
         <div class="kpi-box">
-          <div class="k">Lợi suất cho thuê ròng</div>
+          <div class="k-title">Lợi suất cho thuê ròng</div>
           <div class="v">${prof.net_rental_yield_pct}% / năm</div>
-          <div class="k">Ước tính theo phân khúc &amp; nội thất</div>
+          <div class="k-sub">Theo phân khúc &amp; nội thất</div>
         </div>
         <div class="kpi-box">
-          <div class="k">Stress-test Sóng 2011</div>
+          <div class="k-title">Stress-test Sóng 2011</div>
           <div class="v neg">${bearM.max_drawdown_pct}%</div>
-          <div class="k">Đáy tạm thời trước khi hồi phục</div>
+          <div class="k-sub">Đáy tạm thời trước hồi phục</div>
         </div>
       `;
 
       document.getElementById("fc-legend").innerHTML = keys.map(k => {
         const sc = fc.scenarios[k];
-        return `<span class="legend-item"><span class="sc-dot" style="background:${sc.color}"></span>${sc.short_name} (${sc.probability_pct}%)</span>`;
+        return `<span class="legend-item"><span class="sc-dot" style="background:${sc.color}"></span>${sc.short_name} <span style="color:var(--muted); font-weight:500;">(${sc.probability_pct}%)</span></span>`;
       }).join("");
 
       document.getElementById("fc-chart").innerHTML = renderForecastChart(fc);
+      bindChartTooltips("fc-chart");
 
       document.getElementById("scenario-cards").innerHTML = keys.map(k => {
         const sc = fc.scenarios[k];
@@ -999,9 +2910,12 @@
         const sign = m.cagr_capital_pct >= 0 ? "+" : "";
         return `
           <button type="button" class="sc-card ${k === activeScenarioKey ? "active" : ""}" onclick="selectScenario('${k}')">
-            <div class="sc-head"><span class="sc-dot" style="background:${sc.color}"></span>${sc.short_name}</div>
+            <div class="sc-head">
+              <span class="sc-head-left"><span class="sc-dot" style="background:${sc.color}"></span>${sc.short_name}</span>
+              <span class="sc-prob">${sc.probability_pct}%</span>
+            </div>
             <div class="sc-price">${m.end_total_billion} tỷ</div>
-            <div class="sc-sub">${m.end_price_m2} tr/m² • Lãi vốn ${sign}${m.cagr_capital_pct}%/năm</div>
+            <div class="sc-sub">${m.end_price_m2} tr/m² · ${sign}${m.cagr_capital_pct}%/năm</div>
           </button>
         `;
       }).join("");
@@ -1011,59 +2925,76 @@
         `<strong>${activeSc.name}:</strong> ${activeSc.summary}`;
 
       document.getElementById("sc-detail-tbody").innerHTML = activeSc.points.map(p => {
-        const yoyCls = p.yoy_pct > 0 ? "color:var(--positive);font-weight:700" : (p.yoy_pct < 0 ? "color:var(--negative);font-weight:700" : "");
-        const capCls = p.cum_capital_pct >= 0 ? "color:var(--positive)" : "color:var(--negative)";
-        const totCls = p.cum_total_return_pct >= 0 ? "color:var(--positive);font-weight:700" : "color:var(--negative);font-weight:700";
+        const yoyCls = p.yoy_pct > 0 ? "color:#2C5E3B;font-weight:700" : (p.yoy_pct < 0 ? "color:#DC2626;font-weight:700" : "");
+        const capCls = p.cum_capital_pct >= 0 ? "color:#2C5E3B" : "color:#DC2626";
+        const totCls = p.cum_total_return_pct >= 0 ? "color:#1B4332;font-weight:700" : "color:#DC2626;font-weight:700";
         return `
           <tr>
-            <td><strong>${p.year}</strong>${p.offset_years === 0 ? " (Hiện tại)" : ` (+${p.offset_years}N)`}</td>
-            <td>${p.price_m2} tr/m²</td>
-            <td><strong>${p.total_billion} tỷ</strong></td>
-            <td style="${yoyCls}">${p.offset_years === 0 ? "—" : `${p.yoy_pct >= 0 ? "+" : ""}${p.yoy_pct}%`}</td>
-            <td style="${capCls}">${p.cum_capital_pct >= 0 ? "+" : ""}${p.cum_capital_pct}%</td>
-            <td style="${totCls}">${p.cum_total_return_pct >= 0 ? "+" : ""}${p.cum_total_return_pct}%</td>
+            <td><strong>${p.year}</strong> <span style="color:var(--muted);">${p.offset_years === 0 ? "(Hiện tại)" : `(+${p.offset_years}N)`}</span></td>
+            <td class="num">${p.price_m2} tr/m²</td>
+            <td class="num"><strong>${p.total_billion} tỷ</strong></td>
+            <td class="num" style="${yoyCls}">${p.offset_years === 0 ? "—" : `${p.yoy_pct >= 0 ? "+" : ""}${p.yoy_pct}%`}</td>
+            <td class="num" style="${capCls}">${p.cum_capital_pct >= 0 ? "+" : ""}${p.cum_capital_pct}%</td>
+            <td class="num" style="${totCls}">${p.cum_total_return_pct >= 0 ? "+" : ""}${p.cum_total_return_pct}%</td>
           </tr>
         `;
       }).join("");
 
       document.getElementById("fc-factors").innerHTML = (prof.key_factors || [])
-        .map(f => `<li>${f}</li>`).join("");
+        .map(f => `<li><span class="factor-bullet"></span><span>${f}</span></li>`).join("");
 
       document.getElementById("hist-cycle-chart").innerHTML = renderHistoricalCycleSvg(fc.historical_cycles);
+      bindChartTooltips("hist-cycle-chart");
       document.getElementById("hist-sources").textContent = fc.historical_data_sources || "";
     }
 
     function renderTrendSvg(trend) {
       if (!trend || trend.length < 2) {
-        return `<div class="subtitle">Chưa đủ dữ liệu lịch sử cho dự án này.</div>`;
+        return `<div class="card-subtitle" style="padding:20px; text-align:center;">Chưa đủ dữ liệu lịch sử cho dự án này.</div>`;
       }
-      const w = 360, h = 120, pad = 22;
+      const w = 380, h = 148, padL = 34, padR = 14, padT = 18, padB = 26;
       const vals = trend.map(t => t.median_price_m2);
       const minV = Math.min(...vals) * 0.96;
       const maxV = Math.max(...vals) * 1.04;
       const pts = trend.map((t, i) => {
-        const x = pad + (i / (trend.length - 1)) * (w - pad * 2);
-        const y = h - pad - ((t.median_price_m2 - minV) / Math.max(maxV - minV, 1)) * (h - pad * 2);
+        const x = padL + (i / (trend.length - 1)) * (w - padL - padR);
+        const y = h - padB - ((t.median_price_m2 - minV) / Math.max(maxV - minV, 1)) * (h - padT - padB);
         return [x, y, t];
       });
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${h - pad} L${pts[0][0].toFixed(1)},${h - pad} Z`;
+      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${h - padB} L${pts[0][0].toFixed(1)},${h - padB} Z`;
       const first = trend[0], last = trend[trend.length - 1];
       const growth = (((last.median_price_m2 - first.median_price_m2) / first.median_price_m2) * 100).toFixed(1);
 
+      let gridHtml = "";
+      for (let g = 0; g <= 2; g++) {
+        const val = minV + (g / 2) * (maxV - minV);
+        const y = h - padB - (g / 2) * (h - padT - padB);
+        gridHtml += `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E5E7EB" stroke-dasharray="3,4" />
+          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" font-size="9.5" fill="#94A3B8" text-anchor="end" style="font-variant-numeric:tabular-nums;">${val.toFixed(0)}</text>
+        `;
+      }
+
+      const dots = pts.map(p => {
+        const tt = `<div class='tt-head'>${p[2].month}</div><div><b>${p[2].median_price_m2} tr/m²</b></div>`.replace(/"/g, "&quot;");
+        return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#FFFFFF" stroke="#1B4332" stroke-width="2" data-tooltip="${tt}" />`;
+      }).join("");
+
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:125px; display:block;">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; max-height:152px; display:block;">
           <defs>
             <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f766e" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#0f766e" stop-opacity="0.02"/>
+              <stop offset="0%" stop-color="#1B4332" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#1B4332" stop-opacity="0.01"/>
             </linearGradient>
           </defs>
+          ${gridHtml}
           <path d="${areaPath}" fill="url(#tg)" />
-          <path d="${linePath}" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
-          ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#0f766e"><title>${p[2].month}: ${p[2].median_price_m2} tr/m²</title></circle>`).join("")}
-          <text x="${pad}" y="${h - 4}" font-size="10" fill="#64748b">${first.month} (${first.median_price_m2})</text>
-          <text x="${w - pad}" y="${h - 4}" font-size="10" fill="#0f766e" font-weight="700" text-anchor="end">${last.month}: ${last.median_price_m2} tr/m² (${growth >= 0 ? "+" : ""}${growth}%)</text>
+          <path d="${linePath}" fill="none" stroke="#1B4332" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          <text x="${padL}" y="${h - 6}" font-size="10" fill="#64748B" style="font-variant-numeric:tabular-nums;">${first.month} (${first.median_price_m2})</text>
+          <text x="${w - padR}" y="${h - 6}" font-size="10" fill="#1B4332" font-weight="700" text-anchor="end" style="font-variant-numeric:tabular-nums;">${last.month}: ${last.median_price_m2} tr/m² (${growth >= 0 ? "+" : ""}${growth}%)</text>
         </svg>
       `;
     }
@@ -1086,7 +3017,7 @@
           `BC: <b>${parsedFb.balcony_direction}</b>`,
           parsedFb.payment_plan ? `PTTT: <b>${parsedFb.payment_plan}</b>` : null,
           parsedFb.discount_million_vnd > 0 ? `<b>Cắt lỗ/tặng: ${parsedFb.discount_million_vnd} tr</b>` : null,
-          parsedFb.near_trash_room ? `<b>⚠ Gần phòng rác</b>` : null,
+          parsedFb.near_trash_room ? `<b>Gần phòng rác</b>` : null,
           `Nội thất: <b>${parsedFb.furniture}</b>`,
           parsedFb.total_price_billion ? `Giá rao: <b>${parsedFb.total_price_billion} tỷ</b>` : `Giá rao: <b>Chưa ghi rõ</b>`,
         ].filter(Boolean).map(t => `<span class="ptag">${t}</span>`).join("");
@@ -1096,33 +3027,82 @@
 
       const v = data.valuation;
       const inp = data.input_summary;
-      const axisPart = inp.axis_code ? ` • Căn ${inp.axis_code}` : "";
-      document.getElementById("res-header-meta").textContent =
-        `${inp.project_name} • Tòa ${inp.building}${axisPart} • Tầng ${inp.floor} • ${inp.area_m2} m² • ${inp.bedrooms}PN • ${inp.balcony_direction} • ${inp.payment_plan || "Tiêu chuẩn"}`;
+      const metaChips = [
+        `${inp.project_name}`,
+        `Tòa ${inp.building}${inp.axis_code ? ` · Căn ${inp.axis_code}` : ""}`,
+        `Tầng ${inp.floor}`,
+        `${inp.area_m2} m² · ${inp.bedrooms}PN`,
+        `BC ${inp.balcony_direction}`,
+        inp.payment_plan || "Tiêu chuẩn"
+      ];
+      document.getElementById("res-header-meta").innerHTML = metaChips
+        .map((m, i) => i === 0 ? `<span class="meta-chip" style="background:var(--brand-soft); color:var(--brand); border-color:var(--brand-border); font-weight:600;">${m}</span>` : `<span class="meta-chip tabular-nums">${m}</span>`)
+        .join("");
+
       document.getElementById("res-total-price").textContent = `${v.total_price_billion.toFixed(2)} tỷ VNĐ`;
       document.getElementById("res-unit-price").textContent = `${v.price_per_m2_million.toFixed(1)} triệu / m²`;
-      document.getElementById("res-conf").textContent = `${v.confidence_score}%`;
 
-      document.getElementById("res-range-low").textContent =
-        `Thấp: ${v.total_price_low_billion.toFixed(2)} tỷ (${v.price_m2_low} tr/m²)`;
-      document.getElementById("res-range-high").textContent =
-        `Cao: ${v.total_price_high_billion.toFixed(2)} tỷ (${v.price_m2_high} tr/m²)`;
-      const posPct = Math.max(8, Math.min(92,
-        ((v.total_price_billion - v.total_price_low_billion) /
-          Math.max(v.total_price_high_billion - v.total_price_low_billion, 0.01)) * 100
-      ));
+      /* Radial Confidence Gauge */
+      const confScore = Math.max(0, Math.min(100, Number(v.confidence_score) || 0));
+      document.getElementById("res-conf").textContent = `${confScore}%`;
+      const circumference = 2 * Math.PI * 24;
+      const ringEl = document.getElementById("res-conf-ring");
+      ringEl.style.strokeDashoffset = (circumference * (1 - confScore / 100)).toFixed(2);
+      const statusEl = document.getElementById("res-conf-status");
+      if (confScore >= 80) {
+        ringEl.style.stroke = "#1B4332";
+        statusEl.textContent = "Độ tin cậy cao";
+        statusEl.style.color = "#2C5E3B";
+      } else if (confScore >= 65) {
+        ringEl.style.stroke = "#D97706";
+        statusEl.textContent = "Độ tin cậy khá";
+        statusEl.style.color = "#B45309";
+      } else {
+        ringEl.style.stroke = "#DC2626";
+        statusEl.textContent = "Cần đối chiếu thêm";
+        statusEl.style.color = "#DC2626";
+      }
+
+      /* Range Bar with Estimate Marker */
+      const low = v.total_price_low_billion;
+      const high = v.total_price_high_billion;
+      const span = Math.max(high - low, 0.01);
+      document.getElementById("res-range-low").innerHTML = `Thấp: <strong>${low.toFixed(2)} tỷ</strong> (${v.price_m2_low} tr/m²)`;
+      document.getElementById("res-range-high").innerHTML = `Cao: <strong>${high.toFixed(2)} tỷ</strong> (${v.price_m2_high} tr/m²)`;
+      const posPct = Math.max(6, Math.min(94, ((v.total_price_billion - low) / span) * 100));
       document.getElementById("res-range-dot").style.left = `${posPct}%`;
 
+      /* Asking Price Marker & Verdict Banner */
+      const askMarker = document.getElementById("res-ask-marker");
+      const askTag = document.getElementById("res-ask-tag");
+      const askLegend = document.getElementById("range-ask-legend");
+      const askSwatch = document.getElementById("range-ask-swatch");
       const verdictEl = document.getElementById("verdict-banner");
+
       if (data.asking_analysis) {
         const a = data.asking_analysis;
-        verdictEl.className = `verdict-banner ${a.badge}`;
         const sign = a.diff_pct >= 0 ? "+" : "";
+        const markerCls = (a.badge === "good_deal" || a.badge === "attractive") ? "good"
+          : ((a.badge === "fair" || a.badge === "balanced") ? "fair" : "over");
+
+        const askPct = Math.max(3, Math.min(97, ((a.asking_price_billion - low) / span) * 100));
+        askMarker.className = `range-ask-marker ${markerCls}`;
+        askMarker.style.left = `${askPct}%`;
+        askTag.textContent = `Rao: ${a.asking_price_billion} tỷ`;
+        askLegend.classList.remove("hidden");
+        askSwatch.style.background = markerCls === "good" ? "#059669" : (markerCls === "fair" ? "#D97706" : "#DC2626");
+
+        verdictEl.className = `verdict-banner ${a.badge}`;
         verdictEl.innerHTML = `
-          <span>So sánh giá rao ${a.asking_price_billion} tỷ (${a.asking_price_m2} tr/m²): <strong>${a.verdict}</strong></span>
-          <span>Chênh lệch: ${sign}${a.diff_pct}% (${sign}${a.diff_billion} tỷ)</span>
+          <div class="verdict-banner-left">
+            ${markerCls === "good" ? ICONS.check : (markerCls === "fair" ? ICONS.info : ICONS.alert)}
+            <span>Giá chủ rao <strong>${a.asking_price_billion} tỷ</strong> (${a.asking_price_m2} tr/m²): <strong>${a.verdict}</strong></span>
+          </div>
+          <span class="verdict-banner-right">Chênh lệch: ${sign}${a.diff_pct}% (${sign}${a.diff_billion} tỷ)</span>
         `;
       } else {
+        askMarker.classList.add("hidden");
+        askLegend.classList.add("hidden");
         verdictEl.classList.add("hidden");
       }
 
@@ -1134,42 +3114,60 @@
         renderForecastSection(data.trajectory_forecast);
       }
 
+      /* Bi-directional SHAP Bars centered at 0 */
       const maxShap = Math.max(...data.shap_drivers.map(d => Math.abs(d.impact_tr_m2)), 1);
       document.getElementById("shap-list").innerHTML = data.shap_drivers.map(d => {
         const pct = Math.min(100, (Math.abs(d.impact_tr_m2) / maxShap) * 100);
         const isPos = d.impact_tr_m2 >= 0;
         return `
           <div class="shap-row">
-            <span>${d.label}</span>
-            <div class="shap-bar-wrap">
-              <div class="shap-bar ${isPos ? "shap-pos" : "shap-neg"}" style="width:${pct.toFixed(0)}%"></div>
+            <span class="shap-label">${d.label}</span>
+            <div class="shap-diverge">
+              <div class="shap-half-neg">
+                ${!isPos ? `<div class="shap-bar shap-neg" style="width:${pct.toFixed(0)}%"></div>` : ""}
+              </div>
+              <div class="shap-half-pos">
+                ${isPos ? `<div class="shap-bar shap-pos" style="width:${pct.toFixed(0)}%"></div>` : ""}
+              </div>
             </div>
             <span class="shap-val ${isPos ? "pos" : "neg"}">${isPos ? "+" : ""}${d.impact_tr_m2.toFixed(1)}</span>
           </div>
         `;
       }).join("");
 
+      /* 12-Month Trend & Spatial POIs */
       document.getElementById("trend-chart").innerHTML = renderTrendSvg(data.project_trend);
+      bindChartTooltips("trend-chart");
       const sp = data.spatial_profile;
       document.getElementById("poi-grid").innerHTML = `
-        <div class="poi-item"><div class="k">Cách Hồ Hoàn Kiếm</div><div class="v">${sp.dist_cbd_km} km</div></div>
-        <div class="poi-item"><div class="k">Công viên gần nhất</div><div class="v">${sp.dist_park_km} km (${sp.nearest_park})</div></div>
-        <div class="poi-item"><div class="k">Chủ đầu tư / Bàn giao</div><div class="v">${sp.developer} (${sp.handover_year})</div></div>
-        <div class="poi-item"><div class="k">Điểm tiện ích nội khu</div><div class="v">${sp.amenity_score} / 10</div></div>
+        <div class="poi-item"><div class="k">${ICONS.pin} Cách Hồ Hoàn Kiếm</div><div class="v">${sp.dist_cbd_km} km</div></div>
+        <div class="poi-item"><div class="k">${ICONS.trees} Công viên gần nhất</div><div class="v">${sp.dist_park_km} km (${sp.nearest_park})</div></div>
+        <div class="poi-item"><div class="k">${ICONS.building} Chủ đầu tư / Bàn giao</div><div class="v">${sp.developer} (${sp.handover_year})</div></div>
+        <div class="poi-item"><div class="k">${ICONS.sparkles} Điểm tiện ích nội khu</div><div class="v">${sp.amenity_score} / 10</div></div>
       `;
 
-      document.getElementById("comps-tbody").innerHTML = data.comps.map(c => `
-        <tr>
-          <td><span class="src-badge ${c.source === "batdongsan" ? "src-bds" : "src-fb"}">${c.source === "batdongsan" ? "Batdongsan" : "Facebook"}</span></td>
-          <td>${c.posted_date}</td>
-          <td>${c.building} • T${c.floor}</td>
-          <td>${c.area_m2} m² • ${c.bedrooms}PN</td>
-          <td>${c.balcony_direction} • ${c.furniture}${c.payment_plan && c.payment_plan !== "Tiêu chuẩn" ? ` (${c.payment_plan})` : ""}</td>
-          <td><strong>${c.price_per_m2} tr</strong></td>
-          <td>${c.total_price_billion} tỷ</td>
-          <td><strong style="color:var(--primary)">${c.similarity_pct}%</strong></td>
-        </tr>
-      `).join("");
+      /* Comparable Sales Table with Similarity Progress Bars */
+      document.getElementById("comps-tbody").innerHTML = data.comps.map(c => {
+        const sim = Math.max(0, Math.min(100, Number(c.similarity_pct) || 0));
+        const barCls = sim >= 85 ? "" : (sim >= 70 ? "mid" : "low");
+        return `
+          <tr>
+            <td><span class="src-badge ${c.source === "batdongsan" ? "src-bds" : "src-fb"}">${c.source === "batdongsan" ? "Batdongsan" : "Facebook"}</span></td>
+            <td class="tabular-nums">${c.posted_date}</td>
+            <td class="tabular-nums">${c.building} · T${c.floor}</td>
+            <td class="tabular-nums">${c.area_m2} m² · ${c.bedrooms}PN</td>
+            <td>${c.balcony_direction} · ${c.furniture}${c.payment_plan && c.payment_plan !== "Tiêu chuẩn" ? ` (${c.payment_plan})` : ""}</td>
+            <td class="num"><strong>${c.price_per_m2} tr</strong></td>
+            <td class="num">${c.total_price_billion} tỷ</td>
+            <td class="num">
+              <div class="sim-cell">
+                <div class="sim-bar-bg"><div class="sim-bar-fill ${barCls}" style="width:${sim}%"></div></div>
+                <span class="sim-badge">${sim}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     async function submitForm(ev) {
