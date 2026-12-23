@@ -183,9 +183,9 @@ def extract_price(norm_text: str, area_m2: Optional[float]) -> Dict[str, Optiona
         else:
             total_billion = b + int(sub) / 1000.0
 
-    # Pattern 2: "4.85 tỷ", "4,85 tỉ"
+    # Pattern 2: "4.85 tỷ", "4,85 tỉ", "2.883 tỷ", "4.637 tỷ"
     if total_billion is None:
-        m_dec = re.search(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:ty|ti)\b", norm_text)
+        m_dec = re.search(r"(\d{1,2}(?:[.,]\d{1,3})?)\s*(?:ty|ti)\b", norm_text)
         if m_dec:
             val = float(m_dec.group(1).replace(",", "."))
             if 0.8 <= val <= 80.0:
@@ -209,7 +209,31 @@ def extract_price(norm_text: str, area_m2: Optional[float]) -> Dict[str, Optiona
     }
 
 
+_BUILDING_ALIASES_BY_PROJECT = {
+    "Masteri Lakeside": {
+        "Z34": "L1",
+        "THE LIBERTY": "L1",
+        "LIBERTY": "L1",
+        "U38A": "L3",
+        "THE MAJESTY": "L3",
+        "MAJESTY": "L3",
+        "U38": "L2",
+        "THE HARMONY": "L2",
+        "HARMONY": "L2",
+    }
+}
+
+
 def extract_building(text: str, project_name: Optional[str]) -> Optional[str]:
+    if project_name and project_name in _BUILDING_ALIASES_BY_PROJECT:
+        # Sort longest first so U38A matches before U38
+        for alias, canonical in sorted(
+            _BUILDING_ALIASES_BY_PROJECT[project_name].items(),
+            key=lambda kv: len(kv[0]),
+            reverse=True,
+        ):
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(alias)}(?![A-Za-z0-9])", text, flags=re.IGNORECASE):
+                return canonical
     if project_name and project_name in PROJECT_BY_NAME:
         for bld in PROJECT_BY_NAME[project_name].buildings:
             if re.search(rf"(?<![A-Za-z0-9]){re.escape(bld)}(?![A-Za-z0-9])", text, flags=re.IGNORECASE):
@@ -218,6 +242,50 @@ def extract_building(text: str, project_name: Optional[str]) -> Optional[str]:
     if m:
         return m.group(1).upper()
     return None
+
+
+def extract_payment_plan(norm_text: str) -> tuple[str, int]:
+    """Extract payment plan (TTS vs HTLS vs Standard) and estimated remaining HTLS months."""
+    if re.search(r"(?:htls|ho tro lai suat|an han|vay\s*70|vay\s*80|mien lai)", norm_text):
+        htls_months = 6
+        m_dt = re.search(r"(?:den|het|an han)\s*t?(\d{1,2})\s*/\s*(202\d)", norm_text)
+        if m_dt:
+            mm, yy = int(m_dt.group(1)), int(m_dt.group(2))
+            htls_months = max(1, min(24, (yy - 2026) * 12 + (mm - 12)))
+        return "Vay HTLS 0%", htls_months
+    if re.search(r"(?:thanh toan som|tts|tra thang|thu net|tien mat)", norm_text):
+        return "Thanh toán sớm (TTS)", 0
+    return "Tiêu chuẩn", 0
+
+
+def extract_discount_million(norm_text: str) -> float:
+    m = re.search(r"(?:cat lo|giam|tang(?:\s*lai)?|chiet khau)\s*(?:sau\s*)?(\d{2,4})\s*(?:tr|trieu)\b", norm_text)
+    if m:
+        return float(m.group(1))
+    return 0.0
+
+
+def _extract_composite_unit_code(norm_text: str) -> tuple[Optional[int], Optional[str]]:
+    """Extract floor & axis from composite unit codes like Z34.0603, U38A-3101, 1608, 2x11."""
+    # Pattern A: Z34.0603 / U38A-3101 / L3-3101
+    m_pref = re.search(r"(?:z34|u38a|u38|l1|l2|l3|n01)[.\-\s](\d{2})(\d{2}[a-b]?)\b", norm_text)
+    if m_pref:
+        fl = int(m_pref.group(1))
+        ax = m_pref.group(2).upper()
+        if 1 <= fl <= 55:
+            return fl, ax
+    # Pattern B: "ma 2x11" -> floor ~25, axis 11
+    m_x = re.search(r"(?:ma|can)\s+(\d)x(\d{2}[a-b]?)\b", norm_text)
+    if m_x:
+        return int(m_x.group(1)) * 10 + 5, m_x.group(2).upper()
+    # Pattern C: "can 3101" / "can ho 1608"
+    m_4d = re.search(r"(?:can ho|can|ma can)\s*[:#]?\s*(\d{2})(\d{2}[a-b]?)\b", norm_text)
+    if m_4d:
+        fl = int(m_4d.group(1))
+        ax = m_4d.group(2).upper()
+        if 2 <= fl <= 55:
+            return fl, ax
+    return None, None
 
 
 def parse_facebook_post(
@@ -240,17 +308,30 @@ def parse_facebook_post(
         bathrooms = 1 if bedrooms == 1 else (2 if bedrooms <= 3 else 3)
 
     max_floors = proj_info.max_floors if proj_info else 35
+    comp_floor, comp_axis = _extract_composite_unit_code(norm_text)
     floor = extract_floor(norm_text, max_floors=max_floors)
+    if floor is None and comp_floor is not None:
+        floor = comp_floor
+
     direction = extract_direction(norm_text)
     furniture = extract_furniture(norm_text)
     legal_status = extract_legal_status(norm_text)
     view_type = extract_view_type(norm_text)
+    payment_plan, htls_months_remaining = extract_payment_plan(norm_text)
+    discount_million_vnd = extract_discount_million(norm_text)
     is_corner = 1 if re.search(r"\bcan goc\b|\bgoc\b", norm_text) else 0
     near_trash_room = 1 if re.search(r"(?:gan|canh|doi dien|sat)\s*(?:phong rac|nha rac)", norm_text) else 0
     near_elevator = 1 if re.search(r"(?:gan|canh|sat)\s*(?:thang may|sanh thang)", norm_text) else 0
     corridor_facing = 1 if re.search(r"(?:hanh lang dam|doi dien hanh lang|doi cua)", norm_text) else 0
+
     m_axis = re.search(r"(?:truc|can so|ma can)\s*[:#]?\s*([0-3]?\d[a-b]?)\b", norm_text)
-    axis_code = m_axis.group(1).upper().zfill(2) if (m_axis and m_axis.group(1).isdigit()) else (m_axis.group(1).upper() if m_axis else None)
+    if comp_axis is not None:
+        axis_code = comp_axis
+    elif m_axis:
+        axis_code = m_axis.group(1).upper().zfill(2) if m_axis.group(1).isdigit() else m_axis.group(1).upper()
+    else:
+        axis_code = None
+
     building = extract_building(raw_text, project_name)
     prices = extract_price(norm_text, area_m2)
 
@@ -280,6 +361,9 @@ def parse_facebook_post(
         "furniture": furniture,
         "legal_status": legal_status,
         "view_type": view_type,
+        "payment_plan": payment_plan,
+        "htls_months_remaining": htls_months_remaining,
+        "discount_million_vnd": discount_million_vnd,
         "is_corner": is_corner,
         "near_trash_room": near_trash_room,
         "near_elevator": near_elevator,

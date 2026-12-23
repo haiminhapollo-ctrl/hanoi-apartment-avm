@@ -1,0 +1,156 @@
+{
+  "metadata": {
+    "topic": "Masteri Lakeside - Phan tich mat bang, y kien salesman, tien do & ban giao",
+    "as_of_date": "2026-12-23",
+    "sources_used": [
+      "https://masteriseland.vn/masteri-lakeside/",
+      "https://vinhomesland.vn/masteri-lakeside/",
+      "https://www.youtube.com/watch?v=k-vHkrZdfKc",
+      "https://www.youtube.com/watch?v=HVs4AXUVxJM",
+      "https://www.youtube.com/watch?v=HhcRq_M-ITQ"
+    ],
+    "blocked_sources": [
+      "https://www.youtube.com/watch?v=JKV8UFEaNz4 (bi chan truy cap tu dong boi policy)"
+    ]
+  },
+  "buildings_overview": [
+    {
+      "code": "L1",
+      "layout_code": "Z34",
+      "commercial_name": "The Liberty",
+      "floors": 34,
+      "units_per_floor": 17,
+      "positioning_and_view": "Nam sau phia trong, bi toa P3 The Pavilion chan tam nhin ra ho Gia Lam; bu lai yen tinh hon va co cong vien cay xanh ben trai da thanh hinh."
+    },
+    {
+      "code": "L2",
+      "layout_code": "U38",
+      "commercial_name": "The Harmony",
+      "floors": 38,
+      "units_per_floor": 27,
+      "elevators": 10,
+      "positioning_and_view": "Duoc salesman danh gia dep nhat 3 toa. Mat Tay Bac nhin thang duong Ly Thanh Tong va cong vien ho dieu hoa Gia Lam tuong lai; mat Dong Nam mat, nhin noi khu/truong hoc, tang cao thoang ra duong Dai Tay Duong va thay duoc ho trung tam 24.5 ha Ocean Park 1."
+    },
+    {
+      "code": "L3",
+      "layout_code": "U38A",
+      "commercial_name": "The Majesty",
+      "floors": 38,
+      "units_per_floor": 27,
+      "elevators": 10,
+      "positioning_and_view": "Mat Dong Bac quay duong Dai Tay Duong (huong duong 5 cu/Gia Lam); mat Tay Nam nhin noi khu va xa hon la ho trung tam 24.5 ha."
+    }
+  ],
+  "u38_l2_unit_analysis": {
+    "trash_room_position_note": "Toi khong tim duoc (ca 2 website va 3 video YouTube truy cap duoc deu khong chi ro cua phong rac nam canh truc can nao; chi co quy cach chung phong rac cua 2 lop moi tang).",
+    "units_by_category": [
+      {
+        "category": "Studio",
+        "axes": ["02", "06", "09", "26"],
+        "area_m2": "29.4 - 30.9",
+        "orientation": "Tay Bac",
+        "view": "Ho dieu hoa & cong vien Gia Lam; ca 4 can deu thoang, khong bi che goc",
+        "elevator_and_layout_notes": "Tat ca deu co logia. Rieng truc 02 va 06 thoang hon, gia cao hon nhung gan thang may."
+      },
+      {
+        "category": "1PN / 1PN+",
+        "axes": ["14/15A", "16", "17", "18", "19", "21"],
+        "area_m2": "40.5 - 45.1",
+        "orientation": "Dong Nam",
+        "view": "Noi khu & be boi (mat, yen tinh hon); truc 16 va 19 view khuat",
+        "elevator_and_layout_notes": "Truc 21 vuong van, 2 logia dai. Truc 17 va 18 rong (~45.1 m2) nhung thiet ke khong vuong, bep/ban an hoi nho, WC tach rieng."
+      },
+      {
+        "category": "2PN (huong Tay Bac)",
+        "axes": ["03", "05A", "05", "08", "27"],
+        "area_m2": "63.7 - 66.4",
+        "orientation": "Tay Bac",
+        "view": "Ho dieu hoa & cong vien Gia Lam",
+        "elevator_and_layout_notes": "Truc 03, 05A, 05 vuong van, ban cong noi dai side-by-side, bep chu L. Truc 08 va 27 dai hon (~66.13 m2), phong khach rong nhung khong vuong."
+      },
+      {
+        "category": "2PN (huong Dong Nam)",
+        "axes": ["12", "12A", "22", "23"],
+        "area_m2": "63.7 - 66.4",
+        "orientation": "Dong Nam",
+        "view": "Noi khu, be boi / truong hoc",
+        "elevator_and_layout_notes": "Ban cong keo dai side-by-side."
+      },
+      {
+        "category": "2PN goc / 2PN+",
+        "axes": ["11", "15", "20", "24"],
+        "area_m2": "62.4 - 69.2",
+        "orientation": "11 (TN-DN), 15 (DN-TN), 20 (DN-DB), 24 (DB-DN)",
+        "view": "11, 15, 20: noi khu & be boi; 24: thoang & be boi",
+        "elevator_and_layout_notes": "2 mat thoang/cua so khac huong. Truc 11 & 24 co khong gian +1 dai (ban lam viec, dan piano, giuong nho). Luu y mot video xep 15, 20 la 2PN goc khong +1."
+      },
+      {
+        "category": "3PN goc",
+        "axes": ["01", "08A", "10", "25"],
+        "area_m2": "82.1 - 86.4",
+        "orientation": "Tay Bac (01 & 25: TB-TN; 08A & 10: TB-DB)",
+        "view": "Tat ca view ho dieu hoa & cong vien Gia Lam",
+        "elevator_and_layout_notes": "Rong hon ro ret so voi 3PN Masteri Waterfront (~74-75 m2, toi da ~79 m2 o H2). Bep giau kin, co khu giat phoi rieng. Truc 10 va 25 rong ~86.4 m2; 01 va 08A ~82 m2."
+      }
+    ]
+  },
+  "salesman_opinions": {
+    "recommended_good_units": [
+      "Toa L2 (U38) duoc xem la dep nhat trong 3 toa nho view truc dien ho dieu hoa Gia Lam tuong lai.",
+      "4 can Studio (02, 06, 09, 26): hiem co toa nao ca 4 can Studio deu thoang, co logia, huong ho; du bao phai mua chenh so voi gia CDT.",
+      "Truc 03, 05A, 05 (2PN) va truc 21 (1PN+): vuong van, ban cong/logia noi dai dep, de bo tri noi that.",
+      "Truc 01 (3PN goc): duoc danh gia don gia cao nhat; truc 10 & 25 rong nhat (~86.4 m2), hop khach o thuc nang cap tu Waterfront.",
+      "Huong Dong Nam (11-24): mat, it on duong lon hon mat Tay Bac/Dong Bac, hop gia dinh o thuc."
+    ],
+    "disadvantaged_or_cheaper_units": [
+      "Truc 16 va 19 (1PN+): view khuat, don gia re nhat nhom 1PN.",
+      "Truc 17, 18 (1PN), 08, 27 (2PN): thiet ke khong vuong (meo/dai).",
+      "Truc 11 (2PN+): view noi khu kem noi bat hon 24, gia re nhat dong 2PN+.",
+      "Truc 10 (3PN goc): Thanh Phat Land danh gia view kho nhat trong 4 can 3PN, don gia thap nhat.",
+      "Truc 02 va 06 (Studio): thoang va dat hon nhung gan thang may (rui ro on luu thong)."
+    ],
+    "critical_fact_check_on_sales_pitch": [
+      "Nhieu video mo ban nhan manh 'om tron ho 28.2-29 ha', nhung flycam thuc te giua T12/2026 (HhcRq_M-ITQ) xac nhan phan ho sat canh Lakeside van la dat trong, chua thi cong.",
+      "Cum tu 'can dep, ban chay' cua salesman thuong di kem don gia da neo cao san."
+    ]
+  },
+  "construction_progress_and_handover": {
+    "as_of_video_date": "Giua thang 12/2026 (video HhcRq_M-ITQ)",
+    "handover_schedule": [
+      {
+        "building": "L1 (Z34)",
+        "contract_expected": "Cuoi thang 12/2026",
+        "on_site_assessment": "Co kha nang tre nhe ~1 thang (sang thang 1/2027)"
+      },
+      {
+        "building": "L2 (U38)",
+        "contract_expected": "Cuoi thang 1/2027",
+        "on_site_assessment": "Kha nang cao ban giao dung han"
+      },
+      {
+        "building": "L3 (U38A)",
+        "contract_expected": "Cuoi thang 2/2027",
+        "on_site_assessment": "Kha nang cao ban giao dung han"
+      }
+    ],
+    "on_site_status_details": [
+      "Da thao rao chan ngoai du an, quan sat truc tiep duoc noi khu.",
+      "Ca 3 toa co ban xong phan mat ngoai; ben trong dang hoan thien noi that va don ve sinh.",
+      "Be boi ngoai troi: moi xong phan khung, can them khoang 2-3 thang moi van hanh.",
+      "Truong hoc giua 3 toa: chua xay xong, se hoan thien sau khi ban giao can ho.",
+      "Phan ho dieu hoa Gia Lam sat canh Lakeside: van la dat trong, chua xay dung.",
+      "Ha tang ke can dang trien khai: cong truong Vinschool he Cambridge (doi dien phia ho trung tam/Senique) va nha de xe noi 5 tang ngay canh (video uoc tinh cach ~50-70 m)."
+    ]
+  },
+  "financial_and_price_outlook_impact": {
+    "buyer_finances": [
+      "Khach mua de o hoac cho thue dip Tet co the lech ke hoach neu L1 tre ~1 thang (phat sinh them phi thue nha cu hoac lui doanh thu thue).",
+      "Khach vay HTLS 0% (vi du video Thanh Phat Land neu an han 6 thang sau ban giao den T9/2027): can kiem tra dieu khoan HDMB tinh theo ngay co dinh hay lui theo ngay ban giao thuc te.",
+      "6-12 thang dau tien ich chua hoan thien 100% (be boi chua chay ngay, truong hoc xay sau gay on, ho sat du an con dat trong) nen gia thue giai doan dau kho bang Masteri Waterfront da on dinh."
+    ],
+    "price_appreciation_outlook": {
+      "short_term_h1_2027": "Ap luc nguon cung thu cap khi nhieu nha dau tu nhan nha trung moc chuan bi het HTLS (mat bang 3PN T12/2026 tren Batdongsan da giam ve ~72 tr/m2). Co hoi tot cho nguoi mua tien mat san can cat lo.",
+      "medium_term_2027_2028_plus": "Dong luc tang gia ro ret hon den tu be boi/tien ich noi khu van hanh on dinh, Vinschool he Cambridge khai giang, va thoi diem phan ho dieu hoa Gia Lam sat du an chinh thuc khoi cong."
+    }
+  }
+}

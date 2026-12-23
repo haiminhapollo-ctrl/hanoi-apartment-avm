@@ -142,8 +142,42 @@ def load_bds_csv(csv_path: str | Path) -> pd.DataFrame:
         corr_face = int(row["corridor_facing"]) if "corridor_facing" in row and pd.notna(row["corridor_facing"]) else (
             axis_spec["corridor_facing"] if axis_spec else (1 if "hanh lang dam" in combined_norm else 0)
         )
+        is_irreg = int(row["is_irregular_layout"]) if "is_irregular_layout" in row and pd.notna(row["is_irregular_layout"]) else (
+            axis_spec["is_irregular_layout"] if axis_spec else 0
+        )
+        obstr_view = int(row["obstructed_inner_view"]) if "obstructed_inner_view" in row and pd.notna(row["obstructed_inner_view"]) else (
+            axis_spec["obstructed_inner_view"] if axis_spec else 0
+        )
+        facing_constr = int(row["facing_active_construction"]) if "facing_active_construction" in row and pd.notna(row["facing_active_construction"]) else (
+            axis_spec["facing_active_construction"] if axis_spec else 0
+        )
+        fut_block_p = float(row["future_blocking_prob"]) if "future_blocking_prob" in row and pd.notna(row["future_blocking_prob"]) else (
+            float(axis_spec["future_blocking_prob"]) if axis_spec else 0.0
+        )
+        opp_max_fl = int(row["expected_opposite_max_floors"]) if "expected_opposite_max_floors" in row and pd.notna(row["expected_opposite_max_floors"]) else (
+            int(axis_spec["expected_opposite_max_floors"]) if axis_spec else 0
+        )
+        opp_dist_m = float(row["opposite_building_distance_m"]) if "opposite_building_distance_m" in row and pd.notna(row["opposite_building_distance_m"]) else (
+            float(axis_spec["opposite_building_distance_m"]) if axis_spec else 80.0
+        )
+
         units_per_floor = int(row["units_per_floor"]) if "units_per_floor" in row and pd.notna(row["units_per_floor"]) else b_meta["units_per_floor"]
         elevators_count = int(row["elevators_count"]) if "elevators_count" in row and pd.notna(row["elevators_count"]) else b_meta["elevators_count"]
+        passenger_elevators = int(row["passenger_elevators"]) if "passenger_elevators" in row and pd.notna(row["passenger_elevators"]) else b_meta["passenger_elevators"]
+        total_units = int(row["total_units"]) if "total_units" in row and pd.notna(row["total_units"]) else b_meta["total_units"]
+        basement_levels = int(row["basement_levels"]) if "basement_levels" in row and pd.notna(row["basement_levels"]) else b_meta["basement_levels"]
+        walk_parking_m = float(row["walk_distance_to_parking_garage_m"]) if "walk_distance_to_parking_garage_m" in row and pd.notna(row["walk_distance_to_parking_garage_m"]) else b_meta["walk_distance_to_parking_garage_m"]
+        mgmt_fee = float(row["management_fee_vnd_m2"]) if "management_fee_vnd_m2" in row and pd.notna(row["management_fee_vnd_m2"]) else b_meta["management_fee_vnd_m2"]
+        lake_ratio = float(row["park_lake_phase_completed_ratio"]) if "park_lake_phase_completed_ratio" in row and pd.notna(row["park_lake_phase_completed_ratio"]) else b_meta["park_lake_phase_completed_ratio"]
+
+        payment_raw = str(row.get("payment_plan") or "").strip()
+        if payment_raw in {"Tiêu chuẩn", "Thanh toán sớm (TTS)", "Vay HTLS 0%"}:
+            payment_plan = payment_raw
+            htls_months = int(row["htls_months_remaining"]) if "htls_months_remaining" in row and pd.notna(row["htls_months_remaining"]) else (6 if payment_plan == "Vay HTLS 0%" else 0)
+        else:
+            from src.data.facebook_parser import extract_payment_plan
+            payment_plan, htls_months = extract_payment_plan(combined_norm)
+
         launch_date = str(row["launch_date"]) if "launch_date" in row and pd.notna(row["launch_date"]) else b_meta["launch_date"]
         launch_price_m2 = float(row["launch_price_m2"]) if "launch_price_m2" in row and pd.notna(row["launch_price_m2"]) else (
             axis_spec["launch_price_m2"] if axis_spec else b_meta["launch_price_avg_m2"]
@@ -169,12 +203,26 @@ def load_bds_csv(csv_path: str | Path) -> pd.DataFrame:
             "furniture": furniture,
             "legal_status": legal_status,
             "view_type": view_type,
+            "payment_plan": payment_plan,
+            "htls_months_remaining": htls_months,
             "is_corner": is_corner,
             "units_per_floor": units_per_floor,
             "elevators_count": elevators_count,
+            "passenger_elevators": passenger_elevators,
+            "total_units": total_units,
+            "basement_levels": basement_levels,
+            "walk_distance_to_parking_garage_m": walk_parking_m,
+            "management_fee_vnd_m2": mgmt_fee,
+            "park_lake_phase_completed_ratio": lake_ratio,
             "near_trash_room": near_trash,
             "near_elevator": near_elev,
             "corridor_facing": corr_face,
+            "is_irregular_layout": is_irreg,
+            "obstructed_inner_view": obstr_view,
+            "facing_active_construction": facing_constr,
+            "future_blocking_prob": fut_block_p,
+            "expected_opposite_max_floors": opp_max_fl,
+            "opposite_building_distance_m": opp_dist_m,
             "launch_date": launch_date,
             "launch_price_m2": launch_price_m2,
             "unit_quality_index": uqi,
@@ -212,20 +260,39 @@ def load_facebook_jsonl(jsonl_path: str | Path) -> pd.DataFrame:
                 parsed["axis_code"] = parsed.get("axis_code") or ""
                 parsed["units_per_floor"] = b_meta["units_per_floor"]
                 parsed["elevators_count"] = b_meta["elevators_count"]
+                parsed["passenger_elevators"] = b_meta["passenger_elevators"]
+                parsed["total_units"] = b_meta["total_units"]
+                parsed["basement_levels"] = b_meta["basement_levels"]
+                parsed["walk_distance_to_parking_garage_m"] = b_meta["walk_distance_to_parking_garage_m"]
+                parsed["management_fee_vnd_m2"] = b_meta["management_fee_vnd_m2"]
+                parsed["park_lake_phase_completed_ratio"] = b_meta["park_lake_phase_completed_ratio"]
                 if axis_spec:
                     parsed["near_trash_room"] = max(parsed["near_trash_room"], axis_spec["near_trash_room"])
                     parsed["near_elevator"] = max(parsed["near_elevator"], axis_spec["near_elevator"])
                     parsed["corridor_facing"] = max(parsed["corridor_facing"], axis_spec["corridor_facing"])
+                    parsed["is_irregular_layout"] = axis_spec["is_irregular_layout"]
+                    parsed["obstructed_inner_view"] = axis_spec["obstructed_inner_view"]
+                    parsed["facing_active_construction"] = axis_spec["facing_active_construction"]
+                    parsed["future_blocking_prob"] = axis_spec["future_blocking_prob"]
+                    parsed["expected_opposite_max_floors"] = axis_spec["expected_opposite_max_floors"]
+                    parsed["opposite_building_distance_m"] = axis_spec["opposite_building_distance_m"]
                     parsed["launch_price_m2"] = axis_spec["launch_price_m2"]
                     parsed["unit_quality_index"] = axis_spec["unit_quality_index"]
                 else:
                     # Infer reasonable launch_price_m2 when axis not explicitly mentioned
                     est_uqi = 1.0 + (0.04 if parsed["is_corner"] else 0.0) - (0.05 if parsed["near_trash_room"] else 0.0) - (0.02 if parsed["near_elevator"] else 0.0)
+                    parsed["is_irregular_layout"] = 0
+                    parsed["obstructed_inner_view"] = 0
+                    parsed["facing_active_construction"] = 0
+                    parsed["future_blocking_prob"] = 0.0
+                    parsed["expected_opposite_max_floors"] = 0
+                    parsed["opposite_building_distance_m"] = 80.0
                     parsed["launch_price_m2"] = round(b_meta["launch_price_avg_m2"] * est_uqi, 1)
                     parsed["unit_quality_index"] = round(est_uqi, 4)
                 parsed["launch_date"] = b_meta["launch_date"]
                 parsed.pop("raw_text", None)
                 parsed.pop("parse_confidence", None)
+                parsed.pop("discount_million_vnd", None)
                 records.append(parsed)
 
     return pd.DataFrame(records)

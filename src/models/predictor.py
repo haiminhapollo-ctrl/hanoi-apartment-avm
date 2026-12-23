@@ -43,16 +43,35 @@ class HanoiApartmentAVM:
         self.explainer = shap.TreeExplainer(self.point_model)
 
     def _resolve_micro_profile(self, unit: Dict[str, Any]) -> Dict[str, Any]:
-        """Resolve building layout, unit-axis inventory spec, micro-layout flags, and launch pricing."""
+        """Resolve building layout, unit-axis inventory spec, micro-layout flags, 3D blocking, and launch pricing."""
         project_name = str(unit["project_name"])
         building = str(unit.get("building") or "Tòa A")
         axis_code = str(unit.get("axis_code") or "").strip()
+        floor = int(unit.get("floor") or 15)
 
         b_meta = get_building_meta(project_name, building)
         axis_spec = get_unit_axis_spec(project_name, building, axis_code) if axis_code else None
 
         units_per_floor = int(unit.get("units_per_floor") or b_meta["units_per_floor"])
         elevators_count = int(unit.get("elevators_count") or b_meta["elevators_count"])
+        passenger_elevators = int(unit.get("passenger_elevators") or b_meta["passenger_elevators"])
+        total_units = int(unit.get("total_units") or b_meta["total_units"])
+        max_floors = int(b_meta["max_floors"])
+        elevator_redundancy_loss = round(1.0 / max(passenger_elevators, 1), 4)
+        effective_elevator_load = round((total_units / max(passenger_elevators, 1)) * (max_floors / 30.0), 1)
+        basement_levels = int(unit.get("basement_levels") if unit.get("basement_levels") is not None else b_meta["basement_levels"])
+        walk_parking_m = float(
+            unit["walk_distance_to_parking_garage_m"]
+            if unit.get("walk_distance_to_parking_garage_m") is not None
+            else b_meta["walk_distance_to_parking_garage_m"]
+        )
+        management_fee_vnd_m2 = float(
+            unit["management_fee_vnd_m2"]
+            if unit.get("management_fee_vnd_m2") is not None
+            else b_meta["management_fee_vnd_m2"]
+        )
+        park_lake_ratio = float(b_meta["park_lake_phase_completed_ratio"])
+        amenity_lag_months = int(b_meta["amenity_completion_lag_months"])
         launch_date = str(unit.get("launch_date") or b_meta["launch_date"])
 
         near_trash = int(
@@ -69,6 +88,44 @@ class HanoiApartmentAVM:
             unit["corridor_facing"]
             if unit.get("corridor_facing") is not None
             else (axis_spec["corridor_facing"] if axis_spec else 0)
+        )
+        is_irregular = int(
+            unit["is_irregular_layout"]
+            if unit.get("is_irregular_layout") is not None
+            else (axis_spec["is_irregular_layout"] if axis_spec else 0)
+        )
+        obstructed_view = int(
+            unit["obstructed_inner_view"]
+            if unit.get("obstructed_inner_view") is not None
+            else (axis_spec["obstructed_inner_view"] if axis_spec else 0)
+        )
+        facing_constr = int(
+            unit["facing_active_construction"]
+            if unit.get("facing_active_construction") is not None
+            else (axis_spec["facing_active_construction"] if axis_spec else 0)
+        )
+        future_blocking_prob = float(
+            unit["future_blocking_prob"]
+            if unit.get("future_blocking_prob") is not None
+            else (axis_spec["future_blocking_prob"] if axis_spec else 0.0)
+        )
+        expected_opp_floors = int(
+            unit["expected_opposite_max_floors"]
+            if unit.get("expected_opposite_max_floors") is not None
+            else (axis_spec["expected_opposite_max_floors"] if axis_spec else 0)
+        )
+        opp_dist_m = float(
+            unit["opposite_building_distance_m"]
+            if unit.get("opposite_building_distance_m") is not None
+            else (axis_spec["opposite_building_distance_m"] if axis_spec else 80.0)
+        )
+        floor_height_delta = float(floor - expected_opp_floors) if expected_opp_floors > 0 else 20.0
+
+        payment_plan = str(unit.get("payment_plan") or "Tiêu chuẩn")
+        htls_months = int(
+            unit["htls_months_remaining"]
+            if unit.get("htls_months_remaining") is not None
+            else (6 if payment_plan == "Vay HTLS 0%" else 0)
         )
 
         avg_launch = float(b_meta["launch_price_avg_m2"])
@@ -88,6 +145,8 @@ class HanoiApartmentAVM:
                 - (0.05 if near_trash else 0.0)
                 - (0.02 if near_elev else 0.0)
                 - (0.02 if corr_face else 0.0)
+                - (0.025 if is_irregular else 0.0)
+                - (0.035 if obstructed_view else 0.0)
             )
             uqi = round(float(np.clip(uqi_est, 0.88, 1.15)), 4)
             launch_price_m2 = round(avg_launch * uqi, 1)
@@ -101,7 +160,43 @@ class HanoiApartmentAVM:
             warnings.append("Sát sảnh thang máy / khu kỹ thuật (có thể ồn giờ cao điểm)")
         if corr_face:
             warnings.append("Cửa chính đối diện hành lang đâm / đối cửa")
-        if units_per_floor >= 28:
+        if is_irregular:
+            warnings.append("Mặt bằng không vuông / hơi dài (cần tối ưu bố trí nội thất)")
+        if obstructed_view:
+            warnings.append("Góc nhìn nội khu bị khuất (đơn giá thường thấp hơn các trục thoáng cùng tầng)")
+        if facing_constr:
+            warnings.append("Mặt quay vào ô đất đang thi công (trường học/tiện ích) — lưu ý ồn & bụi năm 2027")
+
+        if future_blocking_prob >= 0.5 and expected_opp_floors > 0:
+            if floor_height_delta > 0:
+                highlights.append(
+                    f"Tầng {floor} vượt đỉnh tòa dự kiến đối diện (~{expected_opp_floors}T, cách ~{int(opp_dist_m)}m) — giảm rủi ro chắn view"
+                )
+            else:
+                warnings.append(
+                    f"Rủi ro quy hoạch chắn view cao ({int(future_blocking_prob * 100)}%): tầng {floor} ≤ chiều cao dự kiến đối diện (~{expected_opp_floors}T)"
+                )
+
+        if elevator_redundancy_loss >= 0.25 and total_units >= 400:
+            warnings.append(
+                f"Dự phòng thang máy mỏng ({passenger_elevators} thang khách / {total_units} căn → mất {int(elevator_redundancy_loss * 100)}% công suất khi bảo trì 1 thang)"
+            )
+        if basement_levels <= 1:
+            if walk_parking_m <= 120:
+                highlights.append(f"Chỉ 1 tầng hầm nhưng có nhà xe nổi 5 tầng kế cận (~{int(walk_parking_m)}m)")
+            else:
+                warnings.append(f"Chỉ 1 tầng hầm đỗ xe (nhà xe nổi gần nhất cách ~{int(walk_parking_m)}m)")
+
+        if park_lake_ratio < 0.8:
+            warnings.append(
+                f"Công viên / hồ điều hòa mới hoàn thiện {int(park_lake_ratio * 100)}% quy hoạch (phần mở rộng sát tòa chưa thi công)"
+            )
+        if payment_plan == "Vay HTLS 0%":
+            highlights.append(f"Giá phản ánh gói vay HTLS 0% (còn ~{htls_months} tháng ân hạn; cao hơn giá TTS tiền mặt 4–6%)")
+        elif payment_plan == "Thanh toán sớm (TTS)":
+            highlights.append("Định giá chuẩn theo phương án Thanh toán sớm / tiền mặt thu nét (TTS)")
+
+        if units_per_floor >= 27:
             warnings.append(f"Mật độ sàn cao ({units_per_floor} căn/sàn — layout {b_meta['layout_shape']})")
         elif units_per_floor <= 19:
             highlights.append(f"Mật độ sàn thấp & thoáng ({units_per_floor} căn/sàn · {elevators_count} thang · {b_meta['layout_shape']})")
@@ -115,13 +210,33 @@ class HanoiApartmentAVM:
         return {
             "axis_code": axis_code or None,
             "layout_shape": b_meta["layout_shape"],
+            "commercial_name": b_meta.get("commercial_name", building),
             "has_unit_inventory": b_meta["has_unit_inventory"],
             "units_per_floor": units_per_floor,
             "elevators_count": elevators_count,
+            "passenger_elevators": passenger_elevators,
+            "total_units": total_units,
             "units_per_elevator": round(units_per_floor / max(elevators_count, 1), 2),
+            "units_per_passenger_elevator": round(total_units / max(passenger_elevators, 1), 1),
+            "elevator_redundancy_loss": elevator_redundancy_loss,
+            "effective_elevator_load": effective_elevator_load,
+            "basement_levels": basement_levels,
+            "walk_distance_to_parking_garage_m": walk_parking_m,
+            "management_fee_vnd_m2": management_fee_vnd_m2,
+            "park_lake_phase_completed_ratio": park_lake_ratio,
+            "amenity_completion_lag_months": amenity_lag_months,
             "near_trash_room": near_trash,
             "near_elevator": near_elev,
             "corridor_facing": corr_face,
+            "is_irregular_layout": is_irregular,
+            "obstructed_inner_view": obstructed_view,
+            "facing_active_construction": facing_constr,
+            "future_blocking_prob": future_blocking_prob,
+            "expected_opposite_max_floors": expected_opp_floors,
+            "floor_above_planned_height_delta": floor_height_delta,
+            "opposite_building_distance_m": opp_dist_m,
+            "payment_plan": payment_plan,
+            "htls_months_remaining": htls_months,
             "launch_date": launch_date,
             "launch_price_m2": round(launch_price_m2, 1),
             "building_avg_launch_m2": round(avg_launch, 1),
@@ -163,6 +278,7 @@ class HanoiApartmentAVM:
             "furniture": str(unit.get("furniture") or "Đầy đủ nội thất"),
             "legal_status": str(unit.get("legal_status") or "Sổ đỏ / Sổ hồng lâu dài"),
             "view_type": str(unit.get("view_type") or "View nội khu / công viên"),
+            "payment_plan": str(micro["payment_plan"]),
             "area_m2": area_m2,
             "log_area_m2": float(np.log1p(area_m2)),
             "bedrooms": bedrooms,
@@ -176,9 +292,22 @@ class HanoiApartmentAVM:
             "is_corner": int(unit.get("is_corner") or 0),
             "units_per_floor": float(micro["units_per_floor"]),
             "units_per_elevator": float(micro["units_per_elevator"]),
+            "elevator_redundancy_loss": float(micro["elevator_redundancy_loss"]),
+            "effective_elevator_load": float(micro["effective_elevator_load"]),
+            "basement_levels": float(micro["basement_levels"]),
+            "walk_distance_to_parking_garage_m": float(micro["walk_distance_to_parking_garage_m"]),
+            "management_fee_vnd_m2": float(micro["management_fee_vnd_m2"]),
             "near_trash_room": int(micro["near_trash_room"]),
             "near_elevator": int(micro["near_elevator"]),
             "corridor_facing": int(micro["corridor_facing"]),
+            "is_irregular_layout": int(micro["is_irregular_layout"]),
+            "obstructed_inner_view": int(micro["obstructed_inner_view"]),
+            "facing_active_construction": int(micro["facing_active_construction"]),
+            "future_blocking_prob": float(micro["future_blocking_prob"]),
+            "floor_above_planned_height_delta": float(micro["floor_above_planned_height_delta"]),
+            "opposite_building_distance_m": float(micro["opposite_building_distance_m"]),
+            "park_lake_phase_completed_ratio": float(micro["park_lake_phase_completed_ratio"]),
+            "htls_months_remaining": float(micro["htls_months_remaining"]),
             "launch_price_m2": float(micro["launch_price_m2"]),
             "unit_quality_index": float(micro["unit_quality_index"]),
             "years_since_launch": years_since_launch,
@@ -290,6 +419,7 @@ class HanoiApartmentAVM:
             project_trend=trend,
             asking_price_billion=asking_price_billion,
             horizon_years=horizon_years,
+            micro=micro,
         )
 
         return {
@@ -315,6 +445,7 @@ class HanoiApartmentAVM:
                 "furniture": unit_norm.get("furniture") or "Đầy đủ nội thất",
                 "legal_status": unit_norm.get("legal_status") or "Sổ đỏ / Sổ hồng lâu dài",
                 "view_type": unit_norm.get("view_type") or "View nội khu / công viên",
+                "payment_plan": micro["payment_plan"],
                 "is_corner": int(unit_norm.get("is_corner") or 0),
             },
             "unit_micro_profile": micro,

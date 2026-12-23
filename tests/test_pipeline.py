@@ -204,3 +204,83 @@ def test_unit_inventory_and_micro_layout_valuation(tmp_path) -> None:
     assert len(df_sheet) == 3
     assert df_sheet.loc[df_sheet["axis_code"] == "01", "unit_quality_index"].iloc[0] > 1.05
     assert df_sheet.loc[df_sheet["axis_code"] == "06", "unit_quality_index"].iloc[0] < 0.95
+
+
+def test_masteri_lakeside_and_new_horizon_verified_features() -> None:
+    # 1. Verify NLP parsing on real user Facebook posts (3-decimal prices, Z34/U38A aliases, TTS/HTLS, composite codes)
+    fb_z34 = parse_facebook_post(
+        "Masteri Lakeside Studio tòa Z34 mã Z34.0603, 26.7m2 thông thủy, ban công Tây Nam, nguyên bản CĐT, HĐMB trả thẳng cắt lỗ 300 triệu, giá 2.23 tỷ thu về"
+    )
+    assert fb_z34["project_name"] == "Masteri Lakeside"
+    assert fb_z34["building"] == "L1"
+    assert fb_z34["floor"] == 6
+    assert fb_z34["axis_code"] == "03"
+    assert fb_z34["payment_plan"] == "Thanh toán sớm (TTS)"
+    assert fb_z34["discount_million_vnd"] == 300.0
+    assert fb_z34["total_price_billion"] == 2.23
+
+    fb_u38a = parse_facebook_post(
+        "Masteri Lakeside 1PN tòa U38A, 45m2, tầng trung, thanh toán sớm giảm 300 triệu HĐMB, giá 2.883 tỷ thu về"
+    )
+    assert fb_u38a["project_name"] == "Masteri Lakeside"
+    assert fb_u38a["building"] == "L3"
+    assert fb_u38a["total_price_billion"] == 2.883
+    assert fb_u38a["payment_plan"] == "Thanh toán sớm (TTS)"
+
+    client = TestClient(app)
+
+    # 2. Verify L1 (Z34), L2 (U38), L3 (U38A) official elevator/unit specs
+    inv_l1 = client.get("/api/inventory", params={"project_name": "Masteri Lakeside", "building": "L1"}).json()
+    inv_l3 = client.get("/api/inventory", params={"project_name": "Masteri Lakeside", "building": "L3"}).json()
+    assert inv_l1["total_units"] == 527 and inv_l1["passenger_elevators"] == 4 and inv_l1["elevator_redundancy_loss"] == 0.25
+    assert inv_l3["total_units"] == 967 and inv_l3["passenger_elevators"] == 8 and inv_l3["elevator_redundancy_loss"] == 0.125
+    assert inv_l3["basement_levels"] == 1 and inv_l3["management_fee_vnd_m2"] == 24000.0
+    assert len(inv_l3["axes"]) == 27
+
+    # 3. Verify 3101 - L3 valuation: HTLS > TTS and high floor (31) clears 28F planned opposite building
+    base_3101 = {
+        "project_name": "Masteri Lakeside",
+        "building": "L3",
+        "axis_code": "01",
+        "area_m2": 82.1,
+        "bedrooms": 3,
+        "bathrooms": 2,
+        "floor": 31,
+        "balcony_direction": "Đông Bắc",
+        "furniture": "Nguyên bản CĐT",
+        "legal_status": "Hợp đồng mua bán (chờ sổ)",
+        "view_type": "View thành phố thoáng",
+        "is_corner": 1,
+    }
+    res_tts = client.post("/api/predict", json={**base_3101, "payment_plan": "Thanh toán sớm (TTS)"}).json()
+    res_htls = client.post("/api/predict", json={**base_3101, "payment_plan": "Vay HTLS 0%", "htls_months_remaining": 6}).json()
+    res_low_blocked = client.post("/api/predict", json={**base_3101, "floor": 12, "payment_plan": "Thanh toán sớm (TTS)"}).json()
+
+    assert 5.0 <= res_tts["valuation"]["total_price_billion"] <= 6.8
+    assert res_htls["valuation"]["price_per_m2_million"] > res_tts["valuation"]["price_per_m2_million"]
+    assert res_tts["unit_micro_profile"]["floor_above_planned_height_delta"] == 3.0
+    assert res_low_blocked["unit_micro_profile"]["floor_above_planned_height_delta"] == -16.0
+    assert any("chắn view" in w.lower() for w in res_low_blocked["unit_micro_profile"]["warnings"])
+
+    # 4. Verify New Horizon City 87 Linh Nam 1608 - N01 (100% pink books)
+    res_1608 = client.post(
+        "/api/predict",
+        json={
+            "project_name": "New Horizon City 87 Linh Nam",
+            "building": "N01",
+            "axis_code": "08",
+            "area_m2": 71.9,
+            "bedrooms": 2,
+            "bathrooms": 2,
+            "floor": 16,
+            "balcony_direction": "Đông Nam",
+            "furniture": "Đầy đủ nội thất",
+            "legal_status": "Sổ đỏ / Sổ hồng lâu dài",
+            "view_type": "View nội khu / công viên",
+            "is_corner": 0,
+        },
+    ).json()
+    assert 4.8 <= res_1608["valuation"]["total_price_billion"] <= 6.4
+    assert res_1608["unit_micro_profile"]["units_per_floor"] == 10
+    assert res_1608["unit_micro_profile"]["basement_levels"] == 2
+

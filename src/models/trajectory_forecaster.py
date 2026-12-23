@@ -111,6 +111,7 @@ def _compute_unit_structural_profile(
     spatial: Dict[str, Any],
     current_price_m2: float,
     project_trend: List[Dict[str, Any]],
+    micro: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Compute structural alpha (%/yr), downside sensitivity, and rental yield for a unit."""
     alpha_pct = 0.0
@@ -167,11 +168,32 @@ def _compute_unit_structural_profile(
     elif "Hợp đồng mua bán" in legal:
         alpha_pct -= 0.3
         downside_mult += 0.10
-        reasons.append("Chờ sổ đỏ (HĐMB): có rủi ro pháp lý ngắn hạn nhưng có cú hích giá khi ra sổ")
+        reasons.append("Chờ sổ đỏ (HĐMB): có rủi ro ngắn hạn giai đoạn bàn giao/hết HTLS nhưng có cú hích khi ra sổ")
     else:
         downside_mult -= 0.05
 
-    # 5. Recent 12-month overheating check (mild mean reversion)
+    # 5. Micro / Planning / Amenity Lag Reality Check (from verified project research)
+    mgmt_fee = float((micro or {}).get("management_fee_vnd_m2", 16000.0))
+    amenity_lag = int((micro or {}).get("amenity_completion_lag_months", 0))
+    fut_block_p = float((micro or {}).get("future_blocking_prob", 0.0))
+    height_delta = float((micro or {}).get("floor_above_planned_height_delta", 20.0))
+    lake_ratio = float((micro or {}).get("park_lake_phase_completed_ratio", 1.0))
+
+    if fut_block_p >= 0.5 and height_delta <= 0:
+        alpha_pct -= 0.6
+        downside_mult += 0.08
+        reasons.append("Ô đất đối diện có quy hoạch cao tầng (rủi ro mất độ thoáng view & thêm nguồn cung cạnh tranh)")
+    elif fut_block_p >= 0.5 and height_delta > 0:
+        alpha_pct -= 0.2
+        reasons.append("Tầng cao vượt mái dự kiến ô đất đối diện nên hạn chế được rủi ro chắn view dài hạn")
+
+    if amenity_lag >= 3:
+        downside_mult += 0.06
+        reasons.append(f"Tiện ích nội khu (bể bơi/trường học) trễ ~{amenity_lag} tháng sau bàn giao — giá thuê năm đầu thấp hơn khu đã ổn định")
+    if lake_ratio < 0.8:
+        reasons.append(f"Công viên / hồ điều hòa mới hoàn thiện {int(lake_ratio * 100)}% — tạo dư địa tăng giá giai đoạn 2027–2028+ khi GĐ2 khởi công")
+
+    # 6. Recent 12-month overheating check (mild mean reversion)
     recent_12m_growth_pct: Optional[float] = None
     if len(project_trend) >= 6:
         first_p = float(project_trend[0]["median_price_m2"])
@@ -182,35 +204,39 @@ def _compute_unit_structural_profile(
                 alpha_pct -= 0.5
                 reasons.append(f"Dự án đã tăng nhanh (+{recent_12m_growth_pct}% / 12 tháng), cần lưu ý nhịp điều chỉnh ngắn hạn")
 
-    # 6. Estimated Net Rental Yield (%/year) for Hanoi apartments
+    # 7. Estimated Net Rental Yield (%/year) calibrated to Hanoi & OCP1 benchmarks
     bedrooms = int(unit.get("bedrooms", 2))
     furniture = str(unit.get("furniture", "Đầy đủ nội thất"))
-    base_yield = 4.1
+    base_yield = 3.85
     if current_price_m2 >= 120.0:
-        base_yield -= 0.6  # Luxury segment has lower rental yield %
-    elif current_price_m2 <= 68.0:
-        base_yield += 0.5  # Mid-affordable has stronger rental yield %
+        base_yield -= 0.6
+    elif current_price_m2 <= 65.0:
+        base_yield += 0.45
     if bedrooms == 1:
         base_yield += 0.45
     elif bedrooms == 2:
         base_yield += 0.15
-    elif bedrooms >= 4:
-        base_yield -= 0.45
+    elif bedrooms >= 3:
+        base_yield -= 0.25
     if "cao cấp" in furniture.lower():
         base_yield += 0.25
     elif "Nguyên bản" in furniture:
-        base_yield -= 0.40
+        base_yield -= 0.45
     if dist_metro <= 3.0 or dist_cbd <= 6.5:
         base_yield += 0.20
+    if mgmt_fee >= 22000.0:
+        base_yield -= 0.25
+    if amenity_lag >= 3:
+        base_yield -= 0.25
 
-    net_rental_yield_pct = round(max(2.6, min(5.8, base_yield)), 2)
+    net_rental_yield_pct = round(max(2.3, min(5.6, base_yield)), 2)
 
     return {
         "alpha_pct": round(max(-2.5, min(2.5, alpha_pct)), 2),
         "downside_mult": round(max(0.70, min(1.35, downside_mult)), 2),
         "net_rental_yield_pct": net_rental_yield_pct,
         "recent_12m_growth_pct": recent_12m_growth_pct,
-        "key_factors": reasons[:4],
+        "key_factors": reasons[:5],
     }
 
 
@@ -223,10 +249,11 @@ def forecast_price_trajectory(
     asking_price_billion: Optional[float] = None,
     horizon_years: int = 5,
     base_year: int = 2026,
+    micro: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Generate multi-scenario future price trajectories (Base, Wave 2024, Wave 2022, Wave 2011)."""
     horizon_years = max(1, min(5, int(horizon_years)))
-    profile = _compute_unit_structural_profile(unit, spatial, current_price_m2, project_trend)
+    profile = _compute_unit_structural_profile(unit, spatial, current_price_m2, project_trend, micro=micro)
     alpha = profile["alpha_pct"]
     downside_mult = profile["downside_mult"]
     rental_yield = profile["net_rental_yield_pct"]

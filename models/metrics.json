@@ -1,84 +1,84 @@
 {
   "dataset": {
-    "total_clean_listings": 6446,
-    "train_size": 5156,
-    "test_size": 1290,
-    "projects_count": 38,
+    "total_clean_listings": 7009,
+    "train_size": 5607,
+    "test_size": 1402,
+    "projects_count": 40,
     "districts_count": 12,
     "sources": {
-      "batdongsan": 4551,
-      "facebook": 1895
+      "batdongsan": 4938,
+      "facebook": 2071
     },
-    "date_min": "2025-06-29",
-    "date_max": "2026-12-20"
+    "date_min": "2025-07-01",
+    "date_max": "2026-12-22"
   },
   "hybrid_avm_metrics": {
-    "mdape_pct": 4.03,
-    "mape_pct": 4.52,
-    "mae_tr_m2": 4.21,
-    "rmse_tr_m2": 5.62,
-    "r2": 0.9452,
-    "ppe5_pct": 61.47,
-    "ppe10_pct": 93.26,
-    "interval_80_coverage_pct": 51.55
+    "mdape_pct": 3.79,
+    "mape_pct": 4.38,
+    "mae_tr_m2": 3.94,
+    "rmse_tr_m2": 5.21,
+    "r2": 0.9505,
+    "ppe5_pct": 63.62,
+    "ppe10_pct": 94.08,
+    "interval_80_coverage_pct": 51.71
   },
   "comps_baseline_metrics": {
-    "mdape_pct": 6.7,
-    "mape_pct": 7.57,
-    "mae_tr_m2": 6.85,
-    "rmse_tr_m2": 8.85,
-    "r2": 0.8641,
-    "ppe5_pct": 39.61,
-    "ppe10_pct": 70.08
+    "mdape_pct": 6.3,
+    "mape_pct": 7.65,
+    "mae_tr_m2": 6.73,
+    "rmse_tr_m2": 8.79,
+    "r2": 0.8588,
+    "ppe5_pct": 40.87,
+    "ppe10_pct": 70.04
   },
   "top_feature_importance": [
     {
       "feature": "comps_weighted_price_m2",
-      "gain": 3050.7
+      "gain": 3406.6
     },
     {
       "feature": "comps_median_price_m2",
-      "gain": 890.7
+      "gain": 941.9
     },
     {
       "feature": "project_name",
-      "gain": 197.5
-    },
-    {
-      "feature": "launch_price_m2",
-      "gain": 143.1
-    },
-    {
-      "feature": "building",
-      "gain": 125.9
+      "gain": 135.0
     },
     {
       "feature": "unit_quality_index",
-      "gain": 112.2
+      "gain": 123.3
+    },
+    {
+      "feature": "building",
+      "gain": 113.8
     },
     {
       "feature": "legal_status",
-      "gain": 97.6
+      "gain": 88.3
     },
     {
       "feature": "furniture",
-      "gain": 54.2
+      "gain": 57.0
     },
     {
       "feature": "view_type",
-      "gain": 50.9
+      "gain": 52.8
     },
     {
       "feature": "balcony_direction",
-      "gain": 41.6
+      "gain": 43.4
+    },
+    {
+      "feature": "launch_price_m2",
+      "gain": 40.2
     },
     {
       "feature": "months_since_origin",
-      "gain": 22.9
+      "gain": 24.9
     },
     {
-      "feature": "floor_ratio",
-      "gain": 13.6
+      "feature": "floor",
+      "gain": 13.5
     }
   ]
 }

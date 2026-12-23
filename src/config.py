@@ -13,6 +13,7 @@ from typing import Dict, List, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_RAW_DIR = ROOT_DIR / "data" / "raw"
+DATA_VERIFIED_DIR = ROOT_DIR / "data" / "verified"
 DATA_PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 MODELS_DIR = ROOT_DIR / "models"
 
@@ -65,6 +66,7 @@ HANOI_PARKS: Dict[str, Tuple[float, float]] = {
     "Cong vien Trung Tam Smart City": (21.0049, 105.7418),
     "Ho Tay": (21.0583, 105.8236),
     "Ho Linh Dam": (20.9669, 105.8295),
+    "Cong vien Ho dieu hoa Gia Lam": (21.0085, 105.9405),
 }
 
 HANOI_HOSPITALS: Dict[str, Tuple[float, float]] = {
@@ -157,7 +159,7 @@ HANOI_PROJECTS: List[ProjectInfo] = [
         ward="Da Ton",
         lat=20.9958, lon=105.9432,
         handover_year=2021, developer="Vinhomes", developer_tier=1,
-        max_floors=31, amenity_score=9.3, base_price_m2_2026=62.0,
+        max_floors=31, amenity_score=9.3, base_price_m2_2026=58.0,
         buildings=("S1.01", "S1.05", "S2.02", "S2.08", "S2.16", "R1.02", "P1", "P2", "ZR1"),
     ),
     ProjectInfo(
@@ -167,8 +169,26 @@ HANOI_PROJECTS: List[ProjectInfo] = [
         ward="Da Ton",
         lat=20.9964, lon=105.9461,
         handover_year=2023, developer="Masterise Homes", developer_tier=1,
-        max_floors=37, amenity_score=9.5, base_price_m2_2026=78.0,
+        max_floors=37, amenity_score=9.5, base_price_m2_2026=70.0,
         buildings=("M1", "M2", "M3", "H1", "H2", "H3"),
+    ),
+    ProjectInfo(
+        name="Masteri Lakeside",
+        aliases=(
+            "masteri lakeside",
+            "lakeside ocean park",
+            "the liberty",
+            "the harmony",
+            "the majesty",
+            "lakeside gia lam",
+            "lakeside",
+        ),
+        district="Gia Lam",
+        ward="Trau Quy",
+        lat=21.0052, lon=105.9428,
+        handover_year=2027, developer="Masterise Homes", developer_tier=1,
+        max_floors=38, amenity_score=9.4, base_price_m2_2026=73.5,
+        buildings=("L1", "L2", "L3"),
     ),
     # --- Hai Ba Trung ---
     ProjectInfo(
@@ -438,6 +458,16 @@ HANOI_PROJECTS: List[ProjectInfo] = [
         buildings=("Zen A", "Zen B", "Zen C", "The Two"),
     ),
     ProjectInfo(
+        name="New Horizon City 87 Linh Nam",
+        aliases=("new horizon", "new horizon city", "87 linh nam", "chung cu 87 linh nam", "nhc 87 linh nam"),
+        district="Hoang Mai",
+        ward="Mai Dong",
+        lat=20.9905, lon=105.8705,
+        handover_year=2018, developer="Vinaenco", developer_tier=2,
+        max_floors=30, amenity_score=7.8, base_price_m2_2026=76.5,
+        buildings=("N01", "N02", "N03", "HH01"),
+    ),
+    ProjectInfo(
         name="HH Linh Dam",
         aliases=("hh linh dam", "hh1", "hh2", "hh3", "hh4", "linh dam"),
         district="Hoang Mai",
@@ -501,4 +531,10 @@ VIEW_TYPES = [
     "View hồ / sông",
     "View thành phố thoáng",
     "View đường lớn / chắn view",
+]
+
+PAYMENT_PLANS = [
+    "Tiêu chuẩn",
+    "Thanh toán sớm (TTS)",
+    "Vay HTLS 0%",
 ]

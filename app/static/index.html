@@ -312,8 +312,8 @@
         <div class="brand">
           <div class="brand-badge">HN</div>
           <div>
-            <h1>Hanoi Apartment AVM v2 — Cấp Mã Căn</h1>
-            <p>Định giá AI theo mặt bằng tầng (phòng rác, thang máy, giá mở bán CĐT) &amp; Dự báo quỹ đạo sóng 2011 · 2022 · 2024</p>
+            <h1>Hanoi Apartment AVM v3 — Cấp Mã Căn &amp; Rủi ro 3D</h1>
+            <p>Định giá AI theo mặt bằng tầng (phòng rác, thang máy, TTS/HTLS, chắn view 3D) &amp; Dự báo quỹ đạo sóng 2011 · 2022 · 2024</p>
           </div>
         </div>
         <div class="metrics-pills" id="metrics-pills">
@@ -390,9 +390,13 @@
               <label for="furniture">Nội thất</label>
               <select id="furniture"></select>
             </div>
-            <div class="field full">
+            <div class="field">
               <label for="legal_status">Pháp lý</label>
               <select id="legal_status"></select>
+            </div>
+            <div class="field">
+              <label for="payment_plan">Thanh toán (TTS / HTLS)</label>
+              <select id="payment_plan"></select>
             </div>
             <div class="field full">
               <label for="view_type">Tầm nhìn (View)</label>
@@ -401,12 +405,15 @@
 
             <!-- Micro-Layout Flags -->
             <div class="field full">
-              <label>Đặc điểm vi mô trên mặt bằng tầng (tự động điền khi chọn mã căn)</label>
+              <label>Đặc điểm vi mô &amp; rủi ro mặt bằng (tự động điền khi chọn mã căn)</label>
               <div class="flags-box">
                 <label class="checkbox-row"><input id="is_corner" type="checkbox" /> Căn góc 2 mặt thoáng</label>
                 <label class="checkbox-row"><input id="near_trash_room" type="checkbox" /> Sát / gần phòng rác</label>
                 <label class="checkbox-row"><input id="near_elevator" type="checkbox" /> Cạnh sảnh thang máy</label>
                 <label class="checkbox-row"><input id="corridor_facing" type="checkbox" /> Hành lang đâm cửa</label>
+                <label class="checkbox-row"><input id="is_irregular_layout" type="checkbox" /> Layout méo / không vuông</label>
+                <label class="checkbox-row"><input id="obstructed_inner_view" type="checkbox" /> View nội khu bị khuất</label>
+                <label class="checkbox-row" style="grid-column:1 / -1;"><input id="facing_active_construction" type="checkbox" /> Mặt quay công trường thi công 2027 (ồn/bụi)</label>
               </div>
             </div>
 
@@ -416,7 +423,7 @@
             </div>
             <div class="field">
               <label for="asking_price">Giá chủ rao (tỷ, tùy chọn)</label>
-              <input id="asking_price" type="number" step="0.05" min="0.5" max="60" placeholder="VD: 5.4" />
+              <input id="asking_price" type="number" step="0.05" min="0.5" max="60" placeholder="VD: 5.95" />
             </div>
 
             <div class="field full">
@@ -434,12 +441,12 @@
         <div id="fb-panel" class="hidden">
           <div class="field">
             <label for="fb_text">Dán nội dung bài rao bán chung cư trên Facebook</label>
-            <textarea id="fb_text" placeholder="Ví dụ: Chính chủ bán gấp căn góc trục 01 2PN 2VS 63.6m2 tòa S2.05 Vinhomes Smart City, tầng 18, ban công Đông Nam, full nội thất cao cấp, SĐCC, giá 5.15 tỷ"></textarea>
+            <textarea id="fb_text" placeholder="Ví dụ: Masteri Lakeside 3PN căn góc tòa U38A căn 3101, 82.1m2 thông thủy, ban công Đông Bắc, nguyên bản CĐT, HĐMB thanh toán sớm, giá 5.95 tỷ thu về"></textarea>
           </div>
           <div class="sample-links">
-            <button type="button" class="chip-btn" onclick="fillSampleFb(0)">Mẫu 1: Smart City (Trục 01 VIP)</button>
-            <button type="button" class="chip-btn" onclick="fillSampleFb(1)">Mẫu 2: Smart City (Trục 06 phòng rác)</button>
-            <button type="button" class="chip-btn" onclick="fillSampleFb(2)">Mẫu 3: Times City</button>
+            <button type="button" class="chip-btn" onclick="fillSampleFb(0)">Mẫu 1: Lakeside 3101–L3 (TTS)</button>
+            <button type="button" class="chip-btn" onclick="fillSampleFb(1)">Mẫu 2: 87 Lĩnh Nam 1608–N01</button>
+            <button type="button" class="chip-btn" onclick="fillSampleFb(2)">Mẫu 3: Smart City (Trục 06 rác)</button>
           </div>
           <button type="button" class="btn-primary" id="btn-submit-fb" onclick="submitFacebook()">Phân tích tin &amp; Dự báo</button>
         </div>
@@ -606,9 +613,9 @@
     let activeScenarioKey = "base";
 
     const sampleFbPosts = [
-      "CHÍNH CHỦ CẦN BÁN GẤP căn góc trục 01 2PN 2VS 63.6m2 tòa S2.05 Vinhomes Smart City, tầng 18, ban công Đông Nam, view công viên, full nội thất cao cấp, SĐCC. Giá 5.15 tỷ.",
-      "Bán cắt lỗ căn số 06 tòa S2.05 Vinhomes Smart City, 54.5m2 2PN 1VS, tầng 12, gần phòng rác nhưng giá cực mềm, BC Đông Nam, đầy đủ nội thất, SĐCC, giá 4.05 tỷ.",
-      "Bán nhanh căn đẹp Times City tòa Park 5 trục 02, DT 79.5m2, 2PN 2VS, tầng 16, BC Đông Nam, đầy đủ nội thất, sổ đỏ chính chủ. Giá 8.1 tỷ bao phí."
+      "Masteri Lakeside 3PN căn góc tòa U38A căn 3101, 82.1m2 thông thủy, ban công Đông Bắc, nguyên bản CĐT, HĐMB thanh toán sớm, giá 5.95 tỷ thu về.",
+      "Chính chủ bán căn hộ 1608 tòa N01 New Horizon City 87 Lĩnh Nam, DT 71.9m2, 2PN 2WC, ban công Đông Nam, full nội thất, đã có sổ hồng lâu dài, giá 5.65 tỷ.",
+      "Bán cắt lỗ căn số 06 tòa S2.05 Vinhomes Smart City, 54.5m2 2PN 1VS, tầng 12, gần phòng rác nhưng giá cực mềm, BC Đông Nam, đầy đủ nội thất, SĐCC, giá 4.05 tỷ."
     ];
 
     function switchTab(tab) {
@@ -657,12 +664,11 @@
         if (inv.has_unit_inventory && inv.axes && inv.axes.length > 0) {
           wrap.classList.remove("hidden");
           document.getElementById("axis-layout-info").innerHTML =
-            `<strong>${inv.layout_shape}</strong> • ${inv.units_per_floor} căn/sàn • ${inv.elevators_count} thang`;
+            `<strong>${inv.layout_shape}</strong> • ${inv.units_per_floor} căn/sàn • ${inv.elevators_count} thang (${inv.basement_levels} hầm)`;
           document.getElementById("axis-launch-info").textContent =
             `Mở bán ${inv.launch_date} (${inv.launch_price_min_m2}–${inv.launch_price_max_m2} tr/m²)`;
 
           renderAxisChips(inv.axes);
-          // Auto-select first axis so user immediately sees unit-code mode
           applyAxisSelection(inv.axes[0].axis_code, false);
         } else {
           wrap.classList.add("hidden");
@@ -675,9 +681,9 @@
 
     function renderAxisChips(axes) {
       document.getElementById("axis-grid").innerHTML = axes.map(a => {
-        const trashIcon = a.near_trash_room ? " 🗑" : (a.near_elevator ? " 🛗" : (a.is_corner ? " ★" : ""));
+        const icon = a.near_trash_room ? " 🗑" : (a.obstructed_inner_view ? " 🚧" : (a.near_elevator ? " 🛗" : (a.is_corner ? " ★" : "")));
         const cls = a.axis_code === selectedAxisCode ? "selected" : (a.quality_tier === "vip" ? "vip" : (a.quality_tier === "discount" ? "discount" : ""));
-        return `<button type="button" class="axis-chip ${cls}" title="${a.unit_type} · ${a.area_m2}m² · BC ${a.balcony_direction} · Mở bán ${a.launch_price_m2} tr/m² · ${a.notes}" onclick="applyAxisSelection('${a.axis_code}', true)">Căn ${a.axis_code}${trashIcon}</button>`;
+        return `<button type="button" class="axis-chip ${cls}" title="${a.unit_type} · ${a.area_m2}m² · BC ${a.balcony_direction} · Mở bán ${a.launch_price_m2} tr/m² · ${a.notes}" onclick="applyAxisSelection('${a.axis_code}', true)">Căn ${a.axis_code}${icon}</button>`;
       }).join("");
     }
 
@@ -696,6 +702,9 @@
       document.getElementById("near_trash_room").checked = Boolean(axis.near_trash_room);
       document.getElementById("near_elevator").checked = Boolean(axis.near_elevator);
       document.getElementById("corridor_facing").checked = Boolean(axis.corridor_facing);
+      document.getElementById("is_irregular_layout").checked = Boolean(axis.is_irregular_layout);
+      document.getElementById("obstructed_inner_view").checked = Boolean(axis.obstructed_inner_view);
+      document.getElementById("facing_active_construction").checked = Boolean(axis.facing_active_construction);
       document.getElementById("launch_price_m2").value = axis.launch_price_m2;
 
       if (triggerSubmit) submitForm();
@@ -719,6 +728,20 @@
       document.getElementById("floor").max = proj.max_floors;
       if (pname === "Vinhomes Smart City" && proj.buildings.includes("S2.05")) {
         document.getElementById("building").value = "S2.05";
+      } else if (pname === "Masteri Lakeside") {
+        if (proj.buildings.includes("L3")) document.getElementById("building").value = "L3";
+        document.getElementById("floor").value = 31;
+        document.getElementById("furniture").value = "Nguyên bản CĐT";
+        document.getElementById("legal_status").value = "Hợp đồng mua bán (chờ sổ)";
+        document.getElementById("payment_plan").value = "Thanh toán sớm (TTS)";
+      } else if (pname === "New Horizon City 87 Linh Nam") {
+        document.getElementById("floor").value = 16;
+        document.getElementById("furniture").value = "Đầy đủ nội thất";
+        document.getElementById("legal_status").value = "Sổ đỏ / Sổ hồng lâu dài";
+        document.getElementById("payment_plan").value = "Tiêu chuẩn";
+      } else {
+        document.getElementById("legal_status").value = "Sổ đỏ / Sổ hồng lâu dài";
+        document.getElementById("payment_plan").value = "Tiêu chuẩn";
       }
       await loadBuildingInventory();
     }
@@ -732,10 +755,14 @@
         populateSelect("furniture", projRes.options.furniture);
         populateSelect("legal_status", projRes.options.legal_statuses);
         populateSelect("view_type", projRes.options.view_types);
+        populateSelect("payment_plan", projRes.options.payment_plans || ["Tiêu chuẩn", "Thanh toán sớm (TTS)", "Vay HTLS 0%"]);
 
-        document.getElementById("district").value = "Nam Tu Liem";
-        document.getElementById("furniture").value = "Đầy đủ nội thất";
+        document.getElementById("district").value = "Gia Lam";
         await onDistrictChange();
+        if (allProjects.some(p => p.name === "Masteri Lakeside")) {
+          document.getElementById("project_name").value = "Masteri Lakeside";
+          await onProjectChange();
+        }
 
         document.getElementById("district").addEventListener("change", onDistrictChange);
         document.getElementById("project_name").addEventListener("change", onProjectChange);
@@ -759,7 +786,7 @@
           `;
         })
         .catch(() => {
-          document.getElementById("metrics-pills").innerHTML = `<div class="pill">Hanoi AVM v2</div>`;
+          document.getElementById("metrics-pills").innerHTML = `<div class="pill">Hanoi AVM v3</div>`;
         });
 
       await submitForm();
@@ -767,11 +794,14 @@
 
     function renderMicroCard(micro) {
       document.getElementById("micro-layout-badge").textContent =
-        `${micro.layout_shape} • ${micro.units_per_floor} căn/sàn • ${micro.elevators_count} thang (${micro.units_per_elevator} căn/thang)`;
+        `${micro.layout_shape} • ${micro.units_per_floor} căn/sàn • ${micro.passenger_elevators || micro.elevators_count} thang khách • ${micro.basement_levels} hầm`;
 
       const uqiSign = micro.unit_quality_pct_diff >= 0 ? "+" : "";
       const uqiCls = micro.unit_quality_pct_diff >= 2 ? "pos" : (micro.unit_quality_pct_diff <= -2 ? "neg" : "");
       const rankTxt = micro.rank_in_floor ? `#${micro.rank_in_floor} / ${micro.total_axes_in_floor} trục` : "Ước tính từ cấu hình";
+      const gainSign = micro.gain_since_launch_pct >= 0 ? "+" : "";
+      const gainCls = micro.gain_since_launch_pct >= 0 ? "pos" : "neg";
+      const feeK = micro.management_fee_vnd_m2 ? `${(micro.management_fee_vnd_m2 / 1000).toFixed(0)}k đ/m²` : "—";
 
       document.getElementById("micro-kpis").innerHTML = `
         <div class="kpi-box">
@@ -785,14 +815,14 @@
           <div class="k">Đợt ${micro.launch_date} (~${micro.launch_total_billion} tỷ)</div>
         </div>
         <div class="kpi-box">
-          <div class="k">Tăng giá từ lúc mở bán</div>
-          <div class="v pos">+${micro.gain_since_launch_pct}%</div>
-          <div class="k">So với giá gốc CĐT</div>
+          <div class="k">Biến động vs Giá gốc CĐT</div>
+          <div class="v ${gainCls}">${gainSign}${micro.gain_since_launch_pct}%</div>
+          <div class="k">PTTT: <strong>${micro.payment_plan || "Tiêu chuẩn"}</strong></div>
         </div>
         <div class="kpi-box">
-          <div class="k">Mật độ mặt bằng</div>
-          <div class="v">${micro.units_per_floor} căn/sàn</div>
-          <div class="k">${micro.layout_shape} (${micro.elevators_count} thang)</div>
+          <div class="k">Thang máy · Hầm · Phí QL</div>
+          <div class="v">${micro.units_per_passenger_elevator || micro.units_per_elevator} căn/thang</div>
+          <div class="k">${micro.basement_levels} hầm · Xe nổi ~${Math.round(micro.walk_distance_to_parking_garage_m || 0)}m · Phí ${feeK}</div>
         </div>
       `;
 
@@ -804,7 +834,7 @@
         ...(micro.warnings || []).map(w => `<span class="m-badge warn">⚠ ${w}</span>`),
       ];
       document.getElementById("micro-badges").innerHTML =
-        badges.length ? badges.join("") : `<span class="m-badge good">✓ Không phát hiện lỗi vị trí phòng rác / thang máy / hành lang đâm</span>`;
+        badges.length ? badges.join("") : `<span class="m-badge good">✓ Không phát hiện lỗi vị trí phòng rác / thang máy / chắn view</span>`;
     }
 
     function renderForecastChart(fc) {
@@ -1054,6 +1084,8 @@
           `<b>${parsedFb.bedrooms}PN / ${parsedFb.bathrooms}VS</b>`,
           `Tầng: <b>${parsedFb.floor}</b>`,
           `BC: <b>${parsedFb.balcony_direction}</b>`,
+          parsedFb.payment_plan ? `PTTT: <b>${parsedFb.payment_plan}</b>` : null,
+          parsedFb.discount_million_vnd > 0 ? `<b>Cắt lỗ/tặng: ${parsedFb.discount_million_vnd} tr</b>` : null,
           parsedFb.near_trash_room ? `<b>⚠ Gần phòng rác</b>` : null,
           `Nội thất: <b>${parsedFb.furniture}</b>`,
           parsedFb.total_price_billion ? `Giá rao: <b>${parsedFb.total_price_billion} tỷ</b>` : `Giá rao: <b>Chưa ghi rõ</b>`,
@@ -1066,7 +1098,7 @@
       const inp = data.input_summary;
       const axisPart = inp.axis_code ? ` • Căn ${inp.axis_code}` : "";
       document.getElementById("res-header-meta").textContent =
-        `${inp.project_name} • Tòa ${inp.building}${axisPart} • Tầng ${inp.floor} • ${inp.area_m2} m² • ${inp.bedrooms}PN • ${inp.balcony_direction}`;
+        `${inp.project_name} • Tòa ${inp.building}${axisPart} • Tầng ${inp.floor} • ${inp.area_m2} m² • ${inp.bedrooms}PN • ${inp.balcony_direction} • ${inp.payment_plan || "Tiêu chuẩn"}`;
       document.getElementById("res-total-price").textContent = `${v.total_price_billion.toFixed(2)} tỷ VNĐ`;
       document.getElementById("res-unit-price").textContent = `${v.price_per_m2_million.toFixed(1)} triệu / m²`;
       document.getElementById("res-conf").textContent = `${v.confidence_score}%`;
@@ -1121,7 +1153,7 @@
       const sp = data.spatial_profile;
       document.getElementById("poi-grid").innerHTML = `
         <div class="poi-item"><div class="k">Cách Hồ Hoàn Kiếm</div><div class="v">${sp.dist_cbd_km} km</div></div>
-        <div class="poi-item"><div class="k">Ga Metro gần nhất</div><div class="v">${sp.dist_metro_km} km (${sp.nearest_metro})</div></div>
+        <div class="poi-item"><div class="k">Công viên gần nhất</div><div class="v">${sp.dist_park_km} km (${sp.nearest_park})</div></div>
         <div class="poi-item"><div class="k">Chủ đầu tư / Bàn giao</div><div class="v">${sp.developer} (${sp.handover_year})</div></div>
         <div class="poi-item"><div class="k">Điểm tiện ích nội khu</div><div class="v">${sp.amenity_score} / 10</div></div>
       `;
@@ -1132,7 +1164,7 @@
           <td>${c.posted_date}</td>
           <td>${c.building} • T${c.floor}</td>
           <td>${c.area_m2} m² • ${c.bedrooms}PN</td>
-          <td>${c.balcony_direction} • ${c.furniture}</td>
+          <td>${c.balcony_direction} • ${c.furniture}${c.payment_plan && c.payment_plan !== "Tiêu chuẩn" ? ` (${c.payment_plan})` : ""}</td>
           <td><strong>${c.price_per_m2} tr</strong></td>
           <td>${c.total_price_billion} tỷ</td>
           <td><strong style="color:var(--primary)">${c.similarity_pct}%</strong></td>
@@ -1160,10 +1192,14 @@
           furniture: document.getElementById("furniture").value,
           legal_status: document.getElementById("legal_status").value,
           view_type: document.getElementById("view_type").value,
+          payment_plan: document.getElementById("payment_plan").value,
           is_corner: document.getElementById("is_corner").checked ? 1 : 0,
           near_trash_room: document.getElementById("near_trash_room").checked ? 1 : 0,
           near_elevator: document.getElementById("near_elevator").checked ? 1 : 0,
           corridor_facing: document.getElementById("corridor_facing").checked ? 1 : 0,
+          is_irregular_layout: document.getElementById("is_irregular_layout").checked ? 1 : 0,
+          obstructed_inner_view: document.getElementById("obstructed_inner_view").checked ? 1 : 0,
+          facing_active_construction: document.getElementById("facing_active_construction").checked ? 1 : 0,
           launch_price_m2: launchVal ? parseFloat(launchVal) : null,
           asking_price_billion: askingVal ? parseFloat(askingVal) : null,
           horizon_years: parseInt(document.getElementById("horizon_years").value, 10),

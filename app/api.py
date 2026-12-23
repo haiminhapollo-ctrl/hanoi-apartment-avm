@@ -19,6 +19,7 @@ from src.config import (
     HANOI_PROJECTS,
     LEGAL_STATUSES,
     MODELS_DIR,
+    PAYMENT_PLANS,
     VIEW_TYPES,
 )
 from src.data.unit_inventory import FLAGSHIP_PROJECTS, get_building_inventory_payload
@@ -30,9 +31,9 @@ app = FastAPI(
     title="Hanoi Apartment AVM API",
     description=(
         "Hệ thống định giá chung cư Hà Nội cấp Mã Căn tham khảo thuật toán AVM của OneHousing "
-        "(LightGBM + Quantile + Comps + SHAP + Micro-layout + Giá mở bán CĐT + Dự báo sóng 2011/2022/2024)"
+        "(LightGBM + Quantile + Comps + SHAP + Micro-layout + 3D View-Blocking + TTS/HTLS + Dự báo sóng 2011/2022/2024)"
     ),
-    version="2.0.0",
+    version="3.0.0",
 )
 
 app.add_middleware(
@@ -53,22 +54,29 @@ def get_avm() -> HanoiApartmentAVM:
 
 
 class ValuationRequest(BaseModel):
-    project_name: str = Field(..., examples=["Vinhomes Smart City"])
-    district: Optional[str] = Field(None, examples=["Nam Tu Liem"])
-    building: Optional[str] = Field("S2.05", examples=["S2.05"])
+    project_name: str = Field(..., examples=["Masteri Lakeside"])
+    district: Optional[str] = Field(None, examples=["Gia Lam"])
+    building: Optional[str] = Field("L3", examples=["L3"])
     axis_code: Optional[str] = Field(None, examples=["01"])
-    area_m2: float = Field(..., ge=24.0, le=280.0, examples=[63.6])
-    bedrooms: int = Field(..., ge=1, le=5, examples=[2])
+    area_m2: float = Field(..., ge=24.0, le=280.0, examples=[82.1])
+    bedrooms: int = Field(..., ge=1, le=5, examples=[3])
     bathrooms: int = Field(2, ge=1, le=4, examples=[2])
-    floor: int = Field(..., ge=1, le=60, examples=[18])
-    balcony_direction: str = Field("Đông Nam")
-    furniture: str = Field("Đầy đủ nội thất")
-    legal_status: str = Field("Sổ đỏ / Sổ hồng lâu dài")
-    view_type: str = Field("View nội khu / công viên")
+    floor: int = Field(..., ge=1, le=60, examples=[31])
+    balcony_direction: str = Field("Đông Bắc")
+    furniture: str = Field("Nguyên bản CĐT")
+    legal_status: str = Field("Hợp đồng mua bán (chờ sổ)")
+    view_type: str = Field("View thành phố thoáng")
+    payment_plan: str = Field("Thanh toán sớm (TTS)")
+    htls_months_remaining: Optional[int] = Field(None, ge=0, le=36)
     is_corner: int = Field(0, ge=0, le=1)
     near_trash_room: Optional[int] = Field(None, ge=0, le=1)
     near_elevator: Optional[int] = Field(None, ge=0, le=1)
     corridor_facing: Optional[int] = Field(None, ge=0, le=1)
+    is_irregular_layout: Optional[int] = Field(None, ge=0, le=1)
+    obstructed_inner_view: Optional[int] = Field(None, ge=0, le=1)
+    facing_active_construction: Optional[int] = Field(None, ge=0, le=1)
+    future_blocking_prob: Optional[float] = Field(None, ge=0.0, le=1.0)
+    expected_opposite_max_floors: Optional[int] = Field(None, ge=0, le=60)
     units_per_floor: Optional[int] = Field(None, ge=4, le=45)
     launch_price_m2: Optional[float] = Field(None, gt=5.0, le=250.0)
     asking_price_billion: Optional[float] = Field(None, gt=0.0, le=80.0)
@@ -80,8 +88,8 @@ class FacebookPostRequest(BaseModel):
         ...,
         min_length=10,
         examples=[
-            "Chính chủ bán gấp căn góc trục 01 2PN 2VS 63.6m2 tòa S2.05 Vinhomes Smart City, "
-            "tầng 18, ban công Đông Nam, full nội thất cao cấp, SĐCC, giá 5.15 tỷ"
+            "Masteri Lakeside 3PN căn góc tòa U38A căn 3101, 82.1m2 thông thủy, ban công Đông Bắc, "
+            "nguyên bản CĐT, HĐMB thanh toán sớm, giá 5.95 tỷ thu về"
         ],
     )
     horizon_years: int = Field(5, ge=1, le=5)
@@ -117,6 +125,7 @@ def list_projects() -> Dict[str, Any]:
             "furniture": FURNITURE_LEVELS,
             "legal_statuses": LEGAL_STATUSES,
             "view_types": VIEW_TYPES,
+            "payment_plans": PAYMENT_PLANS,
         },
     }
 

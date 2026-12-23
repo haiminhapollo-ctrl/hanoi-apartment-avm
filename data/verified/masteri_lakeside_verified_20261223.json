@@ -1,0 +1,314 @@
+{
+  "metadata": {
+    "project": "Masteri Lakeside",
+    "location": "Vinhomes Ocean Park 1, Gia Lam, Ha Noi, Viet Nam",
+    "as_of_date": "2026-12-23",
+    "currency": "VND",
+    "missing_sentinel": "Toi khong tim duoc",
+    "source_conflicts_and_notes": [
+      "Ten thuong mai toa L3 (U38A) tren cac nguon dai ly va trang tong hop deu la 'The Majesty' (khong phai 'The Vitality').",
+      "Moc ban giao lech nhau giua cac nguon: Q4/2026 - Q1/2027 (Q&A Studocu: L1/L2 T1/2027, L3 T2/2027) so voi mot trang moi gioi ghi Q4/2027.",
+      "So tang L2/L3 co mau thuan o mot so trang dai ly (Vinhomehanoi.vn ghi L3 34 tang, trong khi Vinhomes Land va Q&A ghi L2 & L3 38 tang).",
+      "Trang nha thau doxethongminh.vn ghi '3 tang ham' mau thuan voi ho so phap ly va Q&A xac nhan 1 tang ham chung lien thong B1.",
+      "Mot so trang dai ly (nhu vinhomehanoi.vn) nham L3 la toa chu Z 17 can/san; thuc te doi chieu mat bang va Q&A la L1 (Z34, 17 can/san), L2 (U38, 27 can/san), L3 (U38A, 27 can/san)."
+    ]
+  },
+  "group_1_floor_plans_listings_and_unit_3101": {
+    "buildings": [
+      {
+        "code": "L1",
+        "layout_code": "Z34",
+        "commercial_name": "The Liberty",
+        "floors": 34,
+        "total_units": 527,
+        "units_per_floor": 17,
+        "elevators": "4 thang thuong + 1 thang hang (mot nguon khac ghi chua cong bo)",
+        "corner_3br_units": ["CH-12", "CH-12A"],
+        "corner_3br_net_area_m2": "82.0 - 83.0",
+        "floor_plan_pages": [
+          "https://vinhomesland.vn/toa-l1-masteri-lakeside/",
+          "https://chungcuvinoceanpark.vn/toa/lakeside-l1/"
+        ]
+      },
+      {
+        "code": "L2",
+        "layout_code": "U38",
+        "commercial_name": "The Harmony",
+        "floors": 38,
+        "total_units": 967,
+        "units_per_floor": 27,
+        "elevators": "8 thang thuong + 2 thang hang",
+        "design_note": "Thiet ke chu U cung khung san va danh so can voi L3",
+        "unit_3br_net_area_m2": "82.1 - 86.4",
+        "floor_plan_pages": [
+          "https://vinhomesland.vn/toa-l2-masteri-lakeside/"
+        ]
+      },
+      {
+        "code": "L3",
+        "layout_code": "U38A",
+        "commercial_name": "The Majesty",
+        "floors": 38,
+        "total_units": 967,
+        "units_per_floor": 27,
+        "elevators": "8 thang thuong + 2 thang hang",
+        "corner_3br_units": ["CH-01", "CH-08A", "CH-10", "CH-25"],
+        "corner_3br_net_area_m2": "82.1 - 87.1 (tu tang 21, CH-10 va CH-25 len 87.1 m2)",
+        "ch01_position_note": "Nam trong day 7 can hang truoc (CH-01 den CH-08A) quay truc dien duong Dai Tay Duong. Luu y la ban tren ban ve L3 xoay huong Bac len goc tren ben trai (nguoc chieu voi ban ve L2).",
+        "floor_plan_pages": [
+          "https://vinhomesland.vn/toa-l3-masteri-lakeside/",
+          "https://chungcuvinoceanpark.vn/toa/lakeside-l3/"
+        ]
+      }
+    ],
+    "trash_room_shaft_and_emergency_exit_details": {
+      "status": "Toi khong tim duoc",
+      "detail": "Khong co file PDF/CAD net ro cong khai chi vi tri phong rac (PR), hop ky thuat, loi thoat hiem theo tung ma can CH-xx (dac biet tang 21-37 toa L3 soi can 3101). Tai lieu Q&A tren Studocu chi neu quy cach chung 'moi tang se co phong rac thiet ke cua 2 lop'.",
+      "source_url": "https://www.studocu.vn/vn/document/hoc-vien-nong-nghiep-viet-nam/qa-du-an-masteri-lakeside/qa-du-an-masteri-lakeside/119964381"
+    },
+    "secondary_market_listings_3br_and_corner": {
+      "facebook_group_thelakesideoceanpark1": "Toi khong tim duoc",
+      "other_platforms_note": "chotot.com, alonhadat.com.vn, bds123.vn khong co ket qua phu hop.",
+      "market_benchmark_3br_dec_2026": {
+        "source": "batdongsan.com.vn",
+        "avg_unit_price_million_vnd_per_m2": 72.0,
+        "yoy_change_pct": -16.1,
+        "peak_price_may_2026_million_vnd_per_m2": 90.4,
+        "url": "https://batdongsan.com.vn/ban-can-ho-chung-cu-masteri-lakeside/3pn"
+      },
+      "public_listings": [
+        {
+          "source": "batdongsan.com.vn (pr46353574)",
+          "posted_date": "2026-10-13",
+          "building": "L3 (U38A)",
+          "unit_code": "L14-10",
+          "unit_type": "3PN",
+          "area_m2": 86.0,
+          "asking_price_billion_vnd": 7.15,
+          "approx_unit_price_million_vnd_per_m2": 83.1,
+          "vat_kpbt_status": "Ghi 'gia von CDT', chua ro da gom VAT/KPBT hay chua",
+          "payment_plan": "Khong ro TTS/HTLS",
+          "loss_cut_or_discount_note": "Khong phi moi gioi",
+          "url": "https://batdongsan.com.vn/ban-can-ho-chung-cu-thi-tran-trau-quy-masteri-lakeside/chinh-chu-ban-3-ngu-u38a-l14-10-tai-gia-von-cdt-86m2-khong-phi-moi-gioi-pr46353574"
+        },
+        {
+          "source": "batdongsan.com.vn (danh muc 3PN)",
+          "posted_date": "2026-09-26",
+          "building": "L3 (U38A)",
+          "unit_code": "Can goc truc 01",
+          "unit_type": "3PN goc",
+          "area_m2": 82.3,
+          "asking_price_billion_vnd": 6.5,
+          "approx_unit_price_million_vnd_per_m2": 79.0,
+          "vat_kpbt_status": "Chua ro gia thu ve hay gom KPBT",
+          "payment_plan": "Vay HTLS ('von ban dau chi 1,3 ty', chua ghi moc het an han)",
+          "loss_cut_or_discount_note": null,
+          "url": "https://batdongsan.com.vn/ban-can-ho-chung-cu-masteri-lakeside/3pn"
+        },
+        {
+          "source": "batdongsan.com.vn (danh muc 3PN)",
+          "posted_date": "2026-10-07",
+          "building": "Masteri Lakeside (khong ro toa tren tin)",
+          "unit_code": null,
+          "unit_type": "3PN view ho",
+          "area_m2": 87.0,
+          "asking_price_billion_vnd": 6.76,
+          "approx_unit_price_million_vnd_per_m2": 77.7,
+          "vat_kpbt_status": "Chua ro VAT/KPBT",
+          "payment_plan": "Con HTLS den T6/2027",
+          "loss_cut_or_discount_note": "Cat lo sau 400 trieu tru vao HDMB",
+          "url": "https://batdongsan.com.vn/ban-can-ho-chung-cu-masteri-lakeside/3pn"
+        },
+        {
+          "source": "batdongsan.com.vn (danh muc 3PN)",
+          "posted_date": "2026-10-23",
+          "building": "Masteri Lakeside (khong ro toa tren tin)",
+          "unit_code": null,
+          "unit_type": "3PN",
+          "area_m2": 86.0,
+          "asking_price_billion_vnd": 6.1,
+          "approx_unit_price_million_vnd_per_m2": 70.9,
+          "vat_kpbt_status": "Chua ro VAT/KPBT",
+          "payment_plan": "Khong ro TTS/HTLS",
+          "loss_cut_or_discount_note": "Chu nha tang lai 900 trieu",
+          "url": "https://batdongsan.com.vn/ban-can-ho-chung-cu-masteri-lakeside/3pn"
+        },
+        {
+          "source": "batdongsan.com.vn (pr44936835, da het han)",
+          "posted_date": "2025-12-31",
+          "building": "L3 (U38A)",
+          "unit_code": "12A15",
+          "unit_type": "2PN 2WC goc",
+          "area_m2": 68.4,
+          "asking_price_billion_vnd": null,
+          "asking_price_text": "Hon 5 ty (da vao gan 3 ty)",
+          "approx_unit_price_million_vnd_per_m2": null,
+          "vat_kpbt_status": "Chua ro",
+          "payment_plan": "Thanh toan tien do, san HDMB",
+          "loss_cut_or_discount_note": null,
+          "url": "https://batdongsan.com.vn/ban-can-ho-chung-cu-thi-tran-trau-quy-masteri-lakeside/chinh-chu-ban-goc-u38ac-12a15-du-an-dang-thanh-toan-tien-do-pr44936835"
+        },
+        {
+          "source": "onehousing.vn (95KPDS)",
+          "posted_date": null,
+          "building": "L3",
+          "unit_code": null,
+          "unit_type": "3PN huong DB-TN",
+          "area_m2": 82.3,
+          "asking_price_billion_vnd": 7.07,
+          "approx_unit_price_million_vnd_per_m2": 86.0,
+          "vat_kpbt_status": "Chua ro VAT/KPBT",
+          "payment_plan": "Khong ghi",
+          "loss_cut_or_discount_note": null,
+          "url": "https://onehousing.vn/bds/Can-3PN-toa-L3---Masteri-Lakeside.95KPDS"
+        }
+      ]
+    },
+    "unit_3101_l3_original_spa": {
+      "status": "Toi khong tim duoc",
+      "original_price_hdmb": "Toi khong tim duoc",
+      "payment_progress_and_htls_expiry": "Toi khong tim duoc",
+      "handover_package": "Toi khong tim duoc",
+      "note": "Can lay truc tiep tu phu luc HDMB / phieu tinh gia cua chu nha."
+    }
+  },
+  "group_2_zoning_parking_and_handover": {
+    "zoning_and_gia_lam_park": {
+      "masteri_lakeside_land_lots": [
+        "B6-CT01 (17,930 m2, mat do xay dung phan noi 32.44%)",
+        "B6-CXDV01 (2,631 m2, quy hoach xay dung tang ham de xe)"
+      ],
+      "general_zoning": "Phan khu do thi N11 ty le 1/5000 (QD 5989/QD-UBND)",
+      "general_zoning_source": "https://quyhoach24h.vn/tin-tuc/thong-tin-quy-hoach-phan-khu-n11-ty-le-1-5000-2/",
+      "northwest_l2_gia_lam_regulating_lake_park": {
+        "total_planned_area_ha": 31,
+        "sales_material_area_ha": "28.2 - 29",
+        "phase_1": {
+          "status": "Da khanh thanh va dua vao su dung",
+          "inauguration_date": "2026-02-03",
+          "construction_start_date": "2024-06-11",
+          "area_ha": 14,
+          "water_surface_ha": ">9",
+          "greenery_ha": ">3",
+          "investment_billion_vnd": "290 - 300",
+          "google_maps_rating_nov_2026": "4.6/5 (79 reviews); duong dao bo va den da xong, cay con nho, 2 WC khoa cua",
+          "sources": [
+            "https://tienphong.vn/khanh-thanh-cong-vien-gia-lam-rong-14ha-tai-ha-noi-post1818098.tpo",
+            "https://gialam.hanoi.gov.vn/do-thi/cong-vien-gia-lam-dang-dan-hoan-thien-2773251216110110712.htm"
+          ]
+        },
+        "phase_2_expansion_to_31ha": {
+          "status": "Toi khong tim duoc",
+          "note": "Chua thay thong tin khoi cong hay tien do GPMB cu the tinh den cuoi T12/2026."
+        }
+      },
+      "northeast_l3_across_dai_tay_duong": {
+        "general_direction_description": "Huong ve trung tam hanh chinh Gia Lam, khu do thi 31 ha (Trau Quy cu) va khu thap tang/biet thu Eurowindow Twin Parks.",
+        "detailed_1_2000_or_1_500_zoning_map_and_max_height": "Toi khong tim duoc"
+      }
+    },
+    "car_parking": {
+      "basement_levels": 1,
+      "basement_type": "1 tang ham chung lien thong duoi 3 toa (ket hop lo B6-CXDV01 2,631 m2)",
+      "basement_area_m2": ">20000",
+      "total_car_slots_or_ratio": "Toi khong tim duoc",
+      "sources": [
+        "https://cafeland.vn/du-an/masteri-lakeside-phan-khu-tai-ocean-park-1-gia-lam-4666.html",
+        "https://baomoi.com/hien-trang-du-an-do-masterise-homes-phat-trien-trong-vinhomes-ocean-park-1-ha-noi-c53260910.epi"
+      ],
+      "external_and_nearby_parking": {
+        "qa_designated_external_lots": [
+          "CCTP-06 (21,743 m2)",
+          "CCTP-11 (35,763 m2)"
+        ],
+        "nearest_5_story_garage": {
+          "name": "Nha de xe noi 5 tang The Ocean View (giua The Pavilion va The Zenpark)",
+          "walking_distance_to_pavilion": "350 m (~5 phut)",
+          "walking_distance_to_zenpark": "750 m (~10 phut)",
+          "estimated_walking_distance_to_garage": "350 - 750 m (~5 - 10 phut)"
+        },
+        "other_garage": "Green Hub (Sapphire 2) - 1.9 km (~26 phut di bo)"
+      }
+    },
+    "handover_and_construction_quality_dec_2026": {
+      "official_masterise_handover_notice": "Toi khong tim duoc",
+      "expected_handover_estimates": {
+        "general_market_range": "Q4/2026 - Q1/2027 (mot trang moi gioi ghi lech Q4/2027)",
+        "qa_studocu": {
+          "L1_L2": "Thang 1/2027",
+          "L3": "Thang 2/2027"
+        }
+      },
+      "construction_progress_2026": "Flycam thang 3-5/2026 ghi nhan da len tang 34-38 va bat dau lap kinh mat ngoai.",
+      "announced_handover_specs": [
+        "Kinh hop Low-E kich tran",
+        "Dieu hoa Multi Daikin / am tran",
+        "Thiet bi ve sinh Kohler",
+        "Bep va khoa thong minh Hafele",
+        "Hanh lang rong 1.8 m",
+        "Tran thong thuy 2.9 m"
+      ],
+      "pre_handover_inspection_and_noise_feedback": "Toi khong tim duoc"
+    }
+  },
+  "group_3_launch_pricing_fees_and_rental_yield": {
+    "launch_timeline": {
+      "project_introduction": "2024-11-20",
+      "project_introduction_source": "https://vneconomy.vn/masterise-homes-gioi-thieu-masteri-lakeside-bieu-tuong-song-ket-noi-tai-ocean-park-1-ha-noi.htm",
+      "L1_estimated_launch": "Giua thang 11/2024",
+      "L2_recorded_milestone": "2024-12-05",
+      "L3_estimated_launch": "Cuoi thang 2/2025",
+      "L3_source": "https://dulich.reatimes.vn/bat-dong-san-ha-noi-dau-nam-2025-nhieu-ong-lon-ra-hang-thi-truong-chuyen-bien-tich-cuc-202250304160843244.htm",
+      "official_exact_launch_dates_per_building": "Toi khong tim duoc"
+    },
+    "launch_price_sheet": {
+      "overall_primary_range_million_vnd_per_m2": "70 - 88",
+      "by_unit_type_billion_vnd": {
+        "Studio_25.6_to_26.5_m2": "2.0 - 2.6",
+        "1PN+_40.5_to_47.1_m2": "2.8 - 3.8",
+        "2PN_61.5_to_66.4_m2": "4.2 - 5.3",
+        "2PN+_62.4_to_69.2_m2": "4.5 - 5.5",
+        "3PN_82.0_to_86.4_m2": "6.1 - 7.1"
+      },
+      "per_stack_ch01_to_ch27_and_coefficients": "Toi khong tim duoc"
+    },
+    "operating_fees": {
+      "masteri_lakeside_management_fee_vnd_per_m2_per_month_excl_vat": {
+        "estimated_total_qa_studocu": 24000,
+        "breakdown": "18,500 (MPM) + 5,500 (tien ich chung Vinhomes)",
+        "official_notice_status": "Chua co thong bao bieu phi chinh thuc cuoi cung",
+        "reference_masteri_waterfront": "22,700 - 23,200 + 4,700 (tien ich ngoai toa nha OCP1)",
+        "free_management_promo_months": "Pho bien 24 thang (mot so CSBH ghi 36 thang)"
+      },
+      "parking_fees_reference_ocp1_vnd_per_month": {
+        "car": 1250000,
+        "motorbike": 45000,
+        "bicycle": 25000,
+        "note": "Chua co bieu phi gui xe rieng cong bo cho Masteri Lakeside",
+        "source": "https://onehousing.vn/blog/phi-gui-xe-tai-vinhomes-ocean-park"
+      }
+    },
+    "rental_benchmarks_dec_2026_million_vnd_per_month": {
+      "furnishing_note": "Chu yeu la can full noi that; khong du mau thong ke tach rieng gia do co ban nguyen ban CDT.",
+      "Masteri_Waterfront": {
+        "2PN": "9.3 - 14.3",
+        "3PN": "14.0 - 24.2 (pho bien 17 - 18)",
+        "source": "https://batdongsan.com.vn/cho-thue-can-ho-chung-cu-masteri-waterfront"
+      },
+      "The_Pavilion": {
+        "2PN": "8.5 - 12.3 (trung vi 9.8)",
+        "3PN": "12.9 - 15.0",
+        "source": "https://batdongsan.com.vn/cho-thue-can-ho-chung-cu-the-pavilion-vinhomes-ocean-park"
+      },
+      "The_Zenpark": {
+        "2PN": "Trung vi 11.0",
+        "3PN": "Toi khong tim duoc (chua du mau rieng T12/2026; toan OCP1 trung vi 12.0)",
+        "source": "https://chungcuvinoceanpark.vn/phan-khu/the-zenpark/"
+      }
+    },
+    "estimated_gross_rental_yield_pct_per_year": {
+      "range": "2.7 - 3.4",
+      "assumptions": "Gia mua T12/2026 o muc 4.20 - 5.30 ty (2PN) va 6.00 - 6.90 ty (3PN); cho thue full noi that; chua tru chi phi dau tu noi that, thue, phi quan ly hay thoi gian trong phong."
+    }
+  }
+}
